@@ -45,6 +45,9 @@
   button.m-game-tile:active,
   .m-tile-face:active { transform: scale(0.94); }
 
+  body:has(.is-phone) .modal.fade .modal-dialog { transform: translateY(48px); transition: transform 0.24s cubic-bezier(0.2, 0.8, 0.3, 1); }
+  body:has(.is-phone) .modal.show .modal-dialog { transform: none; }
+
   .m-fold[open] > .m-fold-body,
   details[open] > .m-foul-text,
   .m-game-meaning { animation: m-drop 0.2s ease-out; }

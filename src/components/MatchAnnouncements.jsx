@@ -1,8 +1,10 @@
 import { useEffect, useState } from "react";
 import { Button, CloseButton, Col, Form, Modal, Row } from "react-bootstrap";
+import { ArrowRepeat, Megaphone, PencilSquare, Search } from "react-bootstrap-icons";
 import moment from "moment";
 import { useEventData } from "../contexts/EventDataContext";
 import { useSettings } from "../contexts/SettingsContext";
+import useIsPhone from "../hooks/useIsPhone";
 import { UseAuthClient } from "../contextProviders/AuthClientContext";
 import { ftcBaseURL } from "../utils/programConstants";
 
@@ -318,14 +320,22 @@ function AnnouncementDialog({ type, onClose, context, eventLabel }) {
   );
 }
 
-export default function MatchAnnouncements({ onAnnouncePenalty }) {
+export default function MatchAnnouncements({ onAnnouncePenalty, onLookup }) {
+  const isPhone = useIsPhone();
   const data = useEventData();
   const { hidePracticeSchedule } = useSettings();
   const [type, setType] = useState(null);
   const context = getScheduleContext(data, hidePracticeSchedule);
   return (
     <>
-      <Row className="mt-3" aria-label="Match announcements">
+      {isPhone ? (
+        <div className="m-actions" role="group" aria-label="Match announcements">
+          <button type="button" className="m-button" onClick={onLookup}><Search aria-hidden="true" />Look up a foul</button>
+          <button type="button" className="m-button" onClick={onAnnouncePenalty}><Megaphone aria-hidden="true" />Announce Card</button>
+          <button type="button" className="m-button" disabled={!context.phase} onClick={() => setType("replay")}><ArrowRepeat aria-hidden="true" />Match Replay</button>
+          <button type="button" className="m-button" disabled={!context.phase} onClick={() => setType("repost")}><PencilSquare aria-hidden="true" />Match Repost</button>
+        </div>
+      ) : <Row className="mt-3" aria-label="Match announcements">
         <Col xs={4}>
           <Button size="lg" className="w-100 h-100" onClick={onAnnouncePenalty}>Announce Card</Button>
         </Col>
@@ -335,7 +345,7 @@ export default function MatchAnnouncements({ onAnnouncePenalty }) {
         <Col xs={4}>
           <Button size="lg" className="w-100 h-100" disabled={!context.phase} onClick={() => setType("repost")}>Match Repost</Button>
         </Col>
-      </Row>
+      </Row>}
       {!context.phase && <p>Select a qualification or playoff match on Announce or Play by Play to create a replay or repost announcement.</p>}
       {type && context.phase && (
         <AnnouncementDialog key={`${type}-${data.ftcMode?.value}-${data.selectedYear?.value}-${data.selectedEvent?.value?.code}-${context.phase}`} type={type} onClose={() => setType(null)} context={context} eventLabel={data.eventLabel} />

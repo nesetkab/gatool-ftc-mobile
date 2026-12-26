@@ -80,7 +80,7 @@ function StatsPage({
         .split(/[\s,]+/)
         .filter(Boolean)
         .map((team) => (firstGlobalMode ? remapNumberToString(Number(team)) : team))
-        .join(", ");
+        .join(" ");
     return (
       <PhoneStats sections={sections.map((section) => ({ ...section, eventName }))} formatTeams={formatTeams} />
     );

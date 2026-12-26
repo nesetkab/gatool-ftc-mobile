@@ -30,6 +30,7 @@ import { getFirstGlobalFlagUrl } from "../utils/countryFlag";
 import { canEditTeamData } from "../utils/roleAccess";
 import { orderByTeamNumber } from "../utils/teamNumberSort";
 import { formatTeamNumber } from "../utils/teamNumberDisplay";
+import Fold from "../components/mobile/Fold";
 
 /**
  * Message for an update that couldn't reach gatool Cloud. Only promise the user
@@ -93,7 +94,7 @@ function formatBlueBannersForExport(bb) {
 /** Phones keep the Excel and Word tools, but folded away under the team list. */
 function ExportSection({ collapsed, children }) {
     if (!collapsed) return children;
-    return <details className="m-export"><summary>Export or restore team data</summary>{children}</details>;
+    return <div className="m-export"><Fold title="Export or restore team data">{children}</Fold></div>;
 }
 
 function TeamDataPage({
@@ -1059,7 +1060,9 @@ function TeamDataPage({
                     </tbody>
                 </Table>}
                 {canEdit && <Button variant="warning" size="sm" onClick={handleResetClick} style={{ marginRight: "10px" }}>Reset sponsors and robot names</Button>}
-                <Button variant="success" size="sm" onClick={() => { clearVisits(false) }}>Reset visit times. Use at the start of each day.</Button><br /><br /><br />
+                {phoneList
+                    ? <button type="button" className="m-button m-reset" onClick={() => { clearVisits(false) }}>Reset visit times for a new day</button>
+                    : <Button variant="success" size="sm" onClick={() => { clearVisits(false) }}>Reset visit times. Use at the start of each day.</Button>}<br /><br /><br />
             </div></>}
             <Modal centered={true} show={showDownload} onHide={handleCloseDownload}>
                 <Modal.Header className={"allianceChoice"} closeVariant={"white"} closeButton>

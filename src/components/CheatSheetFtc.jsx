@@ -1,4 +1,5 @@
 import { Fragment, useState } from "react";
+import { Download } from "react-bootstrap-icons";
 import { commonFoulsFTC } from "../data/foulsFTC";
 import GameIcon, { FlowerPicture } from "./mobile/GameIcon";
 import FoulRows from "./mobile/FoulRows";
@@ -99,7 +100,7 @@ const panels = {
 };
 
 /** The FTC cheat sheet as text, so it fits a phone and nothing is cut off. */
-export default function CheatSheetFtc() {
+export default function CheatSheetFtc({ onDownload }) {
   const [shown, setShown] = useState("Scoring");
   const Panel = panels[shown];
   return (
@@ -112,6 +113,9 @@ export default function CheatSheetFtc() {
         ))}
       </div>
       <Panel />
+      <button type="button" className="m-button m-cheats-download" onClick={onDownload}>
+        <Download aria-hidden="true" />Download the Cheat Sheet
+      </button>
       <p className="m-cheats-source">
         BIOBUZZ <a href={manualUrl} target="_blank" rel="noreferrer">Competition Manual</a>, checked
         through {checkedThrough}.

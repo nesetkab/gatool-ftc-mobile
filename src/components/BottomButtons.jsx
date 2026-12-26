@@ -33,8 +33,7 @@ function BottomButtons({
   const { showWorldAndStatsOnAnnouncePlayByPlay, highScoreMode, nonStandardPlayoffs, swapScreen } = useSettings();
   const { firstGlobalMode, remapNumberToString, offlinePlayoffSchedule } = useEventData();
   const isPhone = useIsPhone();
-  // The phone match bar already has previous and next.
-  const showArrows = !isPhone;
+  const showWorld = showWorldAndStatsOnAnnouncePlayByPlay !== false;
   function formatAllianceMembers(raw) {
     if (!firstGlobalMode || !raw) return raw;
     return String(raw).replace(/\d+/g, (num) => remapNumberToString(Number(num)));
@@ -57,8 +56,19 @@ function BottomButtons({
 
     return (
       <>
-        <Row style={{ paddingTop: "10px" }}>
-          {showArrows && <Col xs={"2"} lg={"3"}>
+        {isPhone && showPlayoffDetails && (
+          <div className="m-card m-next">
+            <PlayoffDetails
+              matchDetails={matchDetails}
+              alliances={alliances}
+              matches={matches}
+              ftcMode={ftcMode}
+              isDaVinci={isDaVinci}
+            />
+          </div>
+        )}
+        {!isPhone && <Row style={{ paddingTop: "10px" }}>
+          <Col xs={"2"} lg={"3"}>
             {!adHocMode && (
               <Button
                 size="lg"
@@ -74,10 +84,10 @@ function BottomButtons({
                 </span>
               </Button>
             )}
-          </Col>}
+          </Col>
           {showPlayoffDetails && (
               <Col
-                xs={isPhone ? "12" : hasEventHighScore ? "5" : "8"}
+                xs={hasEventHighScore ? "5" : "8"}
                 lg={hasEventHighScore ? "4" : "6"}
                 className={"playoffDetails"}
               >
@@ -93,7 +103,7 @@ function BottomButtons({
 
           {hasEventHighScore && (
             <Col
-              xs={isPhone ? "12" : showPlayoffDetails ? "3" : "8"}
+              xs={showPlayoffDetails ? "3" : "8"}
               lg={showPlayoffDetails ? "2" : "6"}
             >
               <div className="border rounded p-2 h-100 gatool-highscores-summary-panel gatool-highscores-summary--event">
@@ -116,7 +126,7 @@ function BottomButtons({
           )}
 
           {!showPlayoffDetails && !hasEventHighScore && (
-              <Col xs={isPhone ? "12" : "8"} lg={"6"}>
+              <Col xs={"8"} lg={"6"}>
                 <h4 className="gatool-awaiting-inline">
                   {currentMatch === 1
                     ? "Awaiting results from first match"
@@ -125,7 +135,7 @@ function BottomButtons({
               </Col>
             )}
 
-          {showArrows && <Col xs={"2"} lg={"3"}>
+          <Col xs={"2"} lg={"3"}>
             {!adHocMode && (
               <Button
                 size="lg"
@@ -141,8 +151,8 @@ function BottomButtons({
                 </span>
               </Button>
             )}
-          </Col>}
-        </Row>
+          </Col>
+        </Row>}
         <Row>
           <FoulButtons
             key={`${selectedEvent?.value?.code}-${currentMatch}-${matchDetails?.tournamentLevel}-${ftcMode?.value}`}
@@ -151,26 +161,27 @@ function BottomButtons({
             matchDetails={matchDetails}
             displayOrder={getPlayByPlayDisplayOrder(ftcMode, swapScreen)}
             remapNumberToString={remapNumberToString}
-            renderAnnouncementActions={(announcePenalty) => (
+            renderAnnouncementActions={(announcePenalty, openLookup) => (
               <Col xs={12}>
                 {(!ftcMode || ["FTCOnline", "FTCLocal"].includes(ftcMode.value)) && (
-                  <MatchAnnouncements onAnnouncePenalty={announcePenalty} />
+                  <MatchAnnouncements onAnnouncePenalty={announcePenalty} onLookup={openLookup} />
                 )}
-                {showWorldAndStatsOnAnnouncePlayByPlay !== false && (
+                {(showWorld || isPhone) && (
                   <>
-                    <Row className="mt-3">
+                    {!isPhone && <Row className="mt-3">
                       <Col />
-                    </Row>
+                    </Row>}
                     <HighScoresSummary
-                      worldStats={worldStats}
-                      ftcRegionHighScores={ftcRegionHighScores}
-                      ftcLeagueHighScores={ftcLeagueHighScores}
-                      frcDistrictHighScores={frcDistrictHighScores}
+                      worldStats={showWorld ? worldStats : null}
+                      ftcRegionHighScores={showWorld ? ftcRegionHighScores : null}
+                      ftcLeagueHighScores={showWorld ? ftcLeagueHighScores : null}
+                      frcDistrictHighScores={showWorld ? frcDistrictHighScores : null}
                       selectedEvent={selectedEvent}
                       selectedYear={selectedYear}
                       eventNamesCY={eventNamesCY}
                       districts={districts}
                       ftcLeagues={ftcLeagues}
+                      eventRecord={isPhone ? eventHighScore : null}
                     />
                   </>
                 )}
@@ -178,11 +189,12 @@ function BottomButtons({
             )}
           />
         </Row>
-        <Row>
-           <br />
+        {/* The match bar floats over the page. Leave room for it at the end. */}
+        {isPhone ? <div className="m-matchbar-space" /> : <Row>
+           <br />
           <br />
           <br />
-        </Row>
+        </Row>}
       </>
     );
 }

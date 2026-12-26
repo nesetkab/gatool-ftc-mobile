@@ -337,8 +337,8 @@ function FoulButtons({
 
   return (
     <>
-      {renderAnnouncementActions?.(announceFoul)}
-      <ButtonToolbar
+      {renderAnnouncementActions?.(announceFoul, () => setLookup(true))}
+      {!(isPhone && renderAnnouncementActions && !firstGlobalMode) && <ButtonToolbar
         style={{
           alignContent: "center",
           width: "100%",
@@ -346,15 +346,13 @@ function FoulButtons({
           marginTop: "10px",
         }}
       >
-        {!(isPhone && renderAnnouncementActions) && (
-          <Button
-            className="foulButtons"
-            size="lg"
-            onClick={announceFoul}
-          >
-            Announce Card
-          </Button>
-        )}
+        <Button
+          className="foulButtons"
+          size="lg"
+          onClick={announceFoul}
+        >
+          Announce Card
+        </Button>
         {isPhone
           ? <button type="button" className="m-button m-foul-open" onClick={() => setLookup(true)}>Look up a foul</button>
           : <FoulList foulData={foulData} handleShow={handleShow} />}
@@ -392,7 +390,7 @@ function FoulButtons({
             Lookup Foul...
           </Button>
         )}
-      </ButtonToolbar>
+      </ButtonToolbar>}
       <Modal show={lookup} onHide={() => setLookup(false)} fullscreen aria-labelledby="foul-lookup-title">
         <ModalHeader closeButton><b id="foul-lookup-title">Fouls</b></ModalHeader>
         <ModalBody><FoulRows fouls={foulData} /></ModalBody>

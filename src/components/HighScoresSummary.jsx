@@ -1,6 +1,8 @@
 import _ from "lodash";
 import { Row, Col } from "react-bootstrap";
 import { useEventData } from "contexts/EventDataContext";
+import useIsPhone from "../hooks/useIsPhone";
+import HighScoreCard from "./mobile/HighScoreCard";
 
 /**
  * Picks the higher-scoring of qual vs playoff for a given category (e.g. TBAPenaltyFree or overall).
@@ -31,7 +33,9 @@ function HighScoresSummary({
   eventNamesCY,
   districts,
   ftcLeagues,
+  eventRecord = null,
 }) {
+  const isPhone = useIsPhone();
   const { firstGlobalMode, remapNumberToString } = useEventData();
   function formatAllianceMembers(raw) {
     if (!firstGlobalMode || !raw) return raw;
@@ -169,6 +173,15 @@ function HighScoresSummary({
         allianceContribution,
       });
     }
+  }
+
+  if (isPhone) {
+    // From small to big: this event, the league, the region, the world.
+    const places = [...sections].reverse();
+    if (Number(eventRecord?.score) > 0) {
+      places.unshift({ label: "This event", overall: { ...eventRecord, eventName: null } });
+    }
+    return <HighScoreCard sections={places} formatTeams={formatAllianceMembers} eventName={eventDisplayName} />;
   }
 
   if (sections.length === 0) return null;

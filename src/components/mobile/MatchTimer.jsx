@@ -139,6 +139,7 @@ export default function MatchTimer({ match }) {
 
   if (asking && running) {
     return (
+      <div className="m-countdown-band m-countdown-band--stay">
       <div className="m-countdown m-countdown--ask">
         <button type="button" className="m-button" onClick={() => setAsking(false)}>
           Keep going
@@ -147,11 +148,13 @@ export default function MatchTimer({ match }) {
           Stop the timer
         </button>
       </div>
+      </div>
     );
   }
 
   return (
     <>
+      <div className={`m-countdown-band${running ? " m-countdown-band--stay" : ""}`}>
       {now ? (
         <div className={`m-countdown m-countdown--${now.phase}`}>
           {/* A new key plays the pop again. */}
@@ -185,6 +188,7 @@ export default function MatchTimer({ match }) {
           <span className="m-countdown-label">Hold the screen, let go to start</span>
         </button>
       )}
+      </div>
       {(held || going) &&
         createPortal(
           held ? (

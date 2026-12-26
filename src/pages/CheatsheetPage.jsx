@@ -80,7 +80,7 @@ function CheatsheetPage() {
       {ftcMode && ftcMode.value !== "FIRSTGlobal" && (
         <>
           {isPhone ? (
-            <CheatSheetFtc />
+            <CheatSheetFtc onDownload={() => downloadPDF("/cheatsheet/biobuzz_cheat_sheet_10132026.pdf")} />
           ) : (
             <>
               <img
@@ -91,7 +91,7 @@ function CheatsheetPage() {
               <GameTerms />
             </>
           )}
-          <div>
+          {!isPhone && <div>
             <h3>
               You can <br />
               <span
@@ -107,7 +107,7 @@ function CheatsheetPage() {
             <p>
               <br />
             </p>
-          </div>
+          </div>}
         </>
       )}
       {!ftcMode && (

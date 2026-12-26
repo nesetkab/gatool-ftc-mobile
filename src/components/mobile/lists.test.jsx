@@ -5,6 +5,7 @@ import { commonFoulsFTC } from "../../data/foulsFTC";
 import { scoring, terms } from "../../data/biobuzz";
 import { iconNames } from "./GameIcon";
 import FoulRows, { calm } from "./FoulRows";
+import HighScoreCard, { linesOf } from "./HighScoreCard";
 import PhoneStats, { groupRecords } from "./PhoneStats";
 import PlayoffList, { roundName } from "./PlayoffList";
 
@@ -127,5 +128,27 @@ describe("GameIcon", () => {
   it("has a drawing for every tile, and no spare ones", () => {
     const used = new Set([...scoring, ...terms].flatMap(({ tiles }) => tiles.map(([icon]) => icon)));
     expect([...used].sort()).toEqual([...iconNames].sort());
+  });
+});
+
+describe("HighScoreCard", () => {
+  const record = (score, matchName, alliance = "Red") => ({ score, matchName, alliance, eventName: "UT", allianceMembers: "1 2" });
+
+  it("says a record once, however many kinds it holds", () => {
+    const best = record(91, "Qualification 20");
+    expect(linesOf({ label: "Region", penaltyFree: best, overall: { ...best }, allianceContribution: { ...best } }))
+      .toMatchObject([{ title: "Region", note: null }]);
+    const lines = linesOf({ label: "World", penaltyFree: best, overall: record(400, "Qualification 7"), allianceContribution: { ...best } });
+    expect(lines.map(({ note, record: { score } }) => [note, score])).toEqual([["without penalties", 91], ["with penalties", 400]]);
+    expect(linesOf({ label: "Empty" })).toEqual([]);
+  });
+
+  it("shows the teams in their color, and nothing without records", () => {
+    const props = { formatTeams: (teams) => teams, eventName: () => "Hillcrest" };
+    const { container, rerender } = render(<HighScoreCard {...props} sections={[{ label: "Region", overall: record(91, "Final  Match 1", "Blue") }]} />);
+    expect(container.querySelector(".m-record-teams--blue")).toHaveTextContent("1 2");
+    expect(screen.getByText("Final Match 1, Hillcrest")).toBeInTheDocument();
+    rerender(<HighScoreCard {...props} sections={[]} />);
+    expect(container).toBeEmptyDOMElement();
   });
 });
