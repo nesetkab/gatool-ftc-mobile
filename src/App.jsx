@@ -44,8 +44,10 @@ import { clearAvatarCache } from "./components/TeamAvatar";
 
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
+import "./mobile.css";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNotifications } from "hooks/useNotifications";
+import useIsPhone from "hooks/useIsPhone";
 import { useFirstRunDefaults } from "hooks/useFirstRunDefaults";
 import { useHighScores } from "hooks/useHighScores";
 import { useCommunityUpdates } from "hooks/useCommunityUpdates";
@@ -103,6 +105,7 @@ function LayoutsWithNavbar({
   const { screenMode, syncEvent } = useSettings();
   const location = useLocation();
   const scrollContainerRef = useRef(null);
+  const isPhone = useIsPhone();
 
   // Scroll to top for pages that don't have scroll memory
   useEffect(() => {
@@ -117,7 +120,7 @@ function LayoutsWithNavbar({
   return (
     <ScrollContainerContext.Provider value={scrollContainerRef}>
       <div
-        className="app-layout-fixed"
+        className={`app-layout-fixed${isPhone ? " is-phone" : ""}`}
         style={{
           display: "flex",
           flexDirection: "column",
@@ -142,6 +145,7 @@ function LayoutsWithNavbar({
             screenMode={screenMode}
             screenModeStatus={screenModeStatus}
             syncEvent={syncEvent}
+            ftcMode={ftcMode}
           />
         </header>
         <main
@@ -156,9 +160,12 @@ function LayoutsWithNavbar({
         >
           <Outlet />
         </main>
-        <footer className="app-layout-bottom" style={{ flexShrink: 0 }}>
-          <BottomNavigation ftcMode={ftcMode} />
-        </footer>
+        {/* Phones get a tab bar here instead. The credits move into its More sheet. */}
+        {!isPhone && (
+          <footer className="app-layout-bottom" style={{ flexShrink: 0 }}>
+            <BottomNavigation ftcMode={ftcMode} />
+          </footer>
+        )}
       </div>
     </ScrollContainerContext.Provider>
   );

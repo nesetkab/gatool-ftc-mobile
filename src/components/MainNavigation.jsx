@@ -25,6 +25,8 @@ import HelpDocsView from "./HelpDocsView";
 import { useOnlineStatus } from "../contextProviders/OnlineContext";
 import { useEffect, useState } from "react";
 import moment from "moment";
+import useIsPhone from "../hooks/useIsPhone";
+import PhoneNavigation from "./mobile/PhoneNavigation";
 
 const tabActive = {
   backgroundColor: "#ccc",
@@ -91,6 +93,7 @@ function MainNavigation({
   screenMode = false,
   screenModeStatus = null,
   syncEvent = false,
+  ftcMode = null,
 }) {
   const [scheduleTabReady, setScheduleTabReady] = useState(TabStates.NotReady);
   const [teamDataTabReady, setTeamDataTabReady] = useState(TabStates.NotReady);
@@ -102,6 +105,7 @@ function MainNavigation({
   );
   const [helpModalOpen, setHelpModalOpen] = useState(false);
   const isOnline = useOnlineStatus();
+  const isPhone = useIsPhone();
 
   function getTabStyle(active, state) {
     if (state === null) {
@@ -249,8 +253,34 @@ function MainNavigation({
     }
   }, [selectedEvent, eventHighScores, worldHighScores]);
 
+  const hasNews =
+    moment().isBefore(systemMessage?.expiry) &&
+    moment().isAfter(systemMessage?.onTime) &&
+    systemBell !== JSON.stringify(systemMessage);
+
   return (
     <>
+      {isPhone ? (
+        <PhoneNavigation
+          selectedEvent={selectedEvent}
+          playoffs={playoffs}
+          ready={{
+            announce: announceTabReady,
+            schedule: scheduleTabReady,
+            ranks: ranksTabReady,
+            teams: teamDataTabReady,
+            alliances: allianceSelectionTabReady,
+            stats: statsTabReady,
+          }}
+          isOnline={isOnline}
+          hasNews={hasNews}
+          ftcMode={ftcMode}
+          onHelp={() => setHelpModalOpen(true)}
+          screenMode={screenMode}
+          screenModeStatus={screenModeStatus}
+          syncEvent={syncEvent}
+        />
+      ) : (
       <Navbar
         bg="light"
         sticky="top"
@@ -264,7 +294,7 @@ function MainNavigation({
             style={({ isActive }) => getTabStyle(isActive, null)}
             to="/"
           >
-            {moment().isBefore(systemMessage?.expiry) && moment().isAfter(systemMessage?.onTime) && (systemBell !== JSON.stringify(systemMessage)) ? (
+            {hasNews ? (
               <BellFill
                   className="gatool-nav-system-bell"
                   style={{
@@ -402,6 +432,7 @@ function MainNavigation({
         )}
         <AuthWidget screenMode={screenMode} screenModeStatus={screenModeStatus} syncEvent={syncEvent} />
       </Navbar>
+      )}
       <Modal centered={true} show={helpModalOpen} onHide={() => setHelpModalOpen(false)} fullscreen>
         <Modal.Header closeButton>
           <Modal.Title>Help</Modal.Title>

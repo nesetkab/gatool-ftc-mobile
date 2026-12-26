@@ -8,24 +8,26 @@ import {
 } from "react-bootstrap";
 import { useState } from "react";
 
-function BottomNavigation({ ftcMode }) {
+/** @param {boolean} props.inline Render as plain text, for the phone More sheet. */
+function BottomNavigation({ ftcMode, inline = false }) {
   const [url, setURL] = useState({ title: null, url: null });
   const handleClose = () => {
     setURL({ title: null, url: null });
   };
 
+  const Bar = inline ? "div" : Navbar;
+  const barProps = inline
+    ? { className: "m-credits" }
+    : {
+        bg: "light",
+        className: "navbar-fixed-bottom-custom app-layout-bottom-bar",
+        style: { width: "100%", margin: 0, flexShrink: 0 },
+      };
+
   return (
     <>
-      <Navbar
-        bg="light"
-        className="navbar-fixed-bottom-custom app-layout-bottom-bar"
-        style={{
-          width: "100%",
-          margin: 0,
-          flexShrink: 0,
-        }}
-      >
-        <span className="app-footer-copy" style={{ width: "100%", fontSize: "11px" }}>
+      <Bar {...barProps}>
+        <span className="app-footer-copy" style={{ width: "100%", fontSize: inline ? "12px" : "11px" }}>
           © 2017-{new Date().getFullYear()} Arthur Rosa &amp; James Lockman,{" "}
           <span
             className="app-footer-link"
@@ -165,7 +167,7 @@ function BottomNavigation({ ftcMode }) {
             </>
           )}
         </span>
-      </Navbar>
+      </Bar>
       <Modal centered={true} show={url?.title} onHide={handleClose} fullscreen>
         <ModalHeader>{url?.title}</ModalHeader>
         <ModalBody>
