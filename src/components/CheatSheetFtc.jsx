@@ -63,10 +63,8 @@ function FieldMap() {
           <text x={labelX} y={labelY} textAnchor={anchor}>Flower</text>
         </g>
       ))}
-      <text x="33" y="126" textAnchor="middle">Red</text>
-      <text x="33" y="140" textAnchor="middle">alliance</text>
-      <text x="327" y="126" textAnchor="middle">Blue</text>
-      <text x="327" y="140" textAnchor="middle">alliance</text>
+      <text x="33" y="133" textAnchor="middle">Drivers</text>
+      <text x="327" y="133" textAnchor="middle">Drivers</text>
       <text x="86" y="67">Loading</text>
       <text x="86" y="81">zone</text>
       <text x="274" y="184" textAnchor="end">Loading</text>

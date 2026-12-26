@@ -153,8 +153,7 @@ export default function AnnounceCards({ displayOrder, teamDetails, matchDetails,
     const teams = stations.filter((station) => teamDetails[station]?.teamNumber > 0);
     return (
       <section key={color} className="m-alliance" aria-label={`${_.capitalize(color)} alliance`}>
-        <p className={`m-alliance-name m-alliance-name--${color}`}>{_.capitalize(color)} alliance</p>
-        {teams.length === 0 && <p className="m-empty">Teams not set yet</p>}
+        {teams.length === 0 && <p className={`m-empty m-team m-team--${color}`}>Teams not set yet</p>}
         {teams.map((station) => (
           <Fragment key={`${matchDetails?.description}-${station}`}>
             <AnnounceCard color={color} team={teamDetails[station]} {...cardProps} />

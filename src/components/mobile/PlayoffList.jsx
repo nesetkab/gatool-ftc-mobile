@@ -102,7 +102,7 @@ export default function PlayoffList({ schedules, alliances, teams, onAnnounce, r
       })}
       {alliances?.alliances?.length > 0 && <h2 className="m-list-heading">Alliances</h2>}
       {alliances?.alliances?.map((alliance, index) => (
-        <div key={alliance.name ?? index} className="m-alliance">
+        <div key={alliance.name ?? index} className="m-seed">
           <span className="m-rank m-rank--plain">{alliance.number ?? index + 1}</span>
           <span className="m-ranks-team">
             {members(alliance).map((number) => (
@@ -112,7 +112,7 @@ export default function PlayoffList({ schedules, alliances, teams, onAnnounce, r
             ))}
           </span>
           {rows.some((row) => row.played) && (
-            <span className="m-alliance-record">
+            <span className="m-seed-record">
               <span className="visually-hidden">Record </span>
               {recordOf(alliance, rows)}
             </span>

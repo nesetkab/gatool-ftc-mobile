@@ -454,16 +454,6 @@
 
 .m-alliance { margin-bottom: 14px; text-align: left; }
 
-.m-alliance-name {
-  margin: 0 4px 4px;
-  font-weight: 700;
-}
-
-.m-alliance-name--red { color: var(--m-red); }
-.m-alliance-name--blue { color: var(--m-blue); }
-[data-bs-theme="dark"] .m-alliance-name--red { color: #ff8f94; }
-[data-bs-theme="dark"] .m-alliance-name--blue { color: #9db8ff; }
-
 .m-team {
   margin-bottom: 8px;
   overflow: hidden;
@@ -1069,7 +1059,7 @@
 .m-line-when--code b { font-size: 1rem; }
 .m-line-alliance { min-width: 1.6rem; }
 
-.m-alliance {
+.m-seed {
   display: flex;
   align-items: center;
   gap: 12px;
@@ -1077,7 +1067,7 @@
   border-bottom: 1px solid var(--m-line);
 }
 
-.m-alliance-record { font-variant-numeric: tabular-nums; font-weight: 700; }
+.m-seed-record { font-variant-numeric: tabular-nums; font-weight: 700; }
 
 .m-record-level { margin: 10px 4px 0; color: var(--m-quiet); font-size: 0.875rem; font-weight: 600; }
 
