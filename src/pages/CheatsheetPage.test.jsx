@@ -110,12 +110,15 @@ describe("CheatsheetPage", () => {
     render(<CheatsheetPage />);
     expect(screen.queryByAltText("Cheatsheet")).not.toBeInTheDocument();
     expect(screen.getByText("Pollinator 2")).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "How a flower scores" })).toHaveTextContent(/8.*5/);
     fireEvent.click(screen.getByRole("button", { name: "Terms" }));
     expect(screen.queryByText(/Yellow ball/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pollen" }));
     expect(screen.getByText(/Yellow ball/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Pollen" }));
     expect(screen.queryByText(/Yellow ball/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Flower" }));
+    expect(screen.getByRole("group", { name: "How a flower scores" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Field" }));
     expect(screen.getByRole("img", { name: /BIOBUZZ field/ })).toBeInTheDocument();
     expect(screen.getByText("Download the Cheat Sheet")).toBeInTheDocument();

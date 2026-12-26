@@ -1,9 +1,24 @@
 import { Fragment, useState } from "react";
 import { commonFoulsFTC } from "../data/foulsFTC";
-import GameIcon from "./mobile/GameIcon";
+import GameIcon, { FlowerPicture } from "./mobile/GameIcon";
 import FoulRows from "./mobile/FoulRows";
 import field from "../assets/biobuzz-field.webp";
 import { checkedThrough, manualUrl, scoring, terms } from "../data/biobuzz";
+
+/** One example flower: red has the top nectar, blue has the bottom one. */
+const FlowerExample = () => (
+  <div className="m-flower-example" role="group" aria-label="How a flower scores">
+    <FlowerPicture />
+    <div className="m-flower-top">
+      <b>8</b>
+      <span>Top nectar owns the flower: 2 points for each of the 4 balls.</span>
+    </div>
+    <div className="m-flower-bottom">
+      <b>5</b>
+      <span>Bottom nectar bonus.</span>
+    </div>
+  </div>
+);
 
 /** Points as pictures: what it looks like, what it is worth, what it is called. */
 const Scoring = () =>
@@ -20,6 +35,7 @@ const Scoring = () =>
           </div>
         ))}
       </div>
+      {title === "Teleop" && <FlowerExample />}
       {note && <p>{note}</p>}
     </section>
   ));
@@ -42,7 +58,12 @@ export function GameTerms() {
               <GameIcon name={icon} />
               <span>{name}</span>
             </button>
-            {open === name && <p className="m-game-meaning">{meaning}</p>}
+            {open === name && (
+              <div className="m-game-meaning">
+                <p>{meaning}</p>
+                {["flower", "top", "bottom"].includes(icon) && <FlowerExample />}
+              </div>
+            )}
           </Fragment>
         ))}
       </div>
