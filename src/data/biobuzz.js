@@ -65,9 +65,9 @@ export const terms = [
   {
     title: "On the field",
     tiles: [
-      ["hive", "Hive", "The seesaw in the middle of the field. There is one for red and one for blue."],
-      ["cell", "Cell", "The open box on each end of a hive. One faces up and the other faces down."],
-      ["flower", "Flower", "One of four tubes on the field wall. Each starts with 4 pollen, and robots can take pollen out at the bottom. From 1:00 on, both alliances drop balls in at the top."],
+      ["hive", "Hive", "A tall seesaw in the middle of the field, with a cell at each end. There is one for red and one for blue."],
+      ["cell", "Cell", "The clear box at each end of a hive. The raised one tilts up to catch balls, and the other one tilts down."],
+      ["flower", "Flower", "One of four stands on the field wall. Green pipes hold the balls in a stack. Each starts with 4 pollen, and robots can take pollen out at the bottom. From 1:00 on, both alliances drop balls in at the top."],
       ["garden", "Garden", "A taped strip in a corner of the field, one per alliance. Balls in it at the end score for that alliance, whoever put them there."],
       ["zone", "Loading zone", "The taped box at the wall, one per alliance. Robots park here."],
     ],

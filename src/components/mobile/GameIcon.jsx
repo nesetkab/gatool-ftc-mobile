@@ -3,7 +3,8 @@
  * Everything sits in a 64 by 64 box.
  */
 const pollen = "#f9a800";
-const petal = "#ffce70";
+const orange = "#e9a23b";
+const green = "#3f9d49";
 const gold = "#ffc233";
 const steel = "#8a919c";
 const red = "var(--m-red)";
@@ -47,17 +48,23 @@ function Robot({ x, y, scale = 1, color = steel, off = false }) {
 
 const Arrow = ({ d, color = "currentColor" }) => <path d={d} fill="none" stroke={color} strokeWidth={4.5} />;
 
-/** Side view: a seesaw with an open box on each end, one up and one down. */
+/** Side view of a cell: clear, with a rim at each end. Corners go around from the inner top. */
+const SideCell = ({ corners: [a, b, c, d] }) => (
+  <g>
+    <path d={`M${a}L${b}L${c}L${d}z`} fill={steel} fillOpacity={0.3} stroke={steel} strokeWidth={1.5} />
+    <path d={`M${a}L${d}M${b}L${c}`} stroke={red} strokeWidth={5} />
+  </g>
+);
+
+/** Side view, from figure 9-10 of the manual with shorter legs. */
 const Hive = () => (
   <g>
-    <path d="M32 36L45 60H19z" fill={steel} stroke={steel} strokeWidth={3} />
-    <g transform="rotate(-18 32 36)">
-      <path d="M14 36h36" stroke={gold} strokeWidth={6} />
-      <path d="M2 50l3-15h14l3 15z" fill={red} stroke={red} strokeWidth={2} />
-      <Ball x={52} y={20} r={6} />
-      <path d="M42 22l3 15h14l3-15z" fill={red} stroke={red} strokeWidth={2} />
-    </g>
-    <circle cx={32} cy={36} r={4} fill={ink} />
+    <path d="M35 31L18 60M35 31L52 60M13 60.5h44" fill="none" stroke={steel} strokeWidth={4} />
+    <path d="M14 46L27 38L35 31L48 27L59 20" fill="none" stroke={steel} strokeWidth={3.5} />
+    <SideCell corners={["17 23", "5 30", "14 46", "26 39"]} />
+    <SideCell corners={["38 11", "50 4", "59.5 20", "48 27"]} />
+    <Ball x={48.5} y={16} r={5.5} />
+    <circle cx={35} cy={31} r={3.5} fill="currentColor" />
   </g>
 );
 
@@ -71,7 +78,7 @@ const Badge = ({ size = 18, children }) => (
 
 const Tips = ({ count }) => (
   <>
-    <g transform="translate(-1 -6) scale(.88)"><Hive /></g>
+    <g transform="translate(-2 1) scale(.92)"><Hive /></g>
     <Badge>{count}</Badge>
   </>
 );
@@ -86,18 +93,18 @@ const Zone = ({ children }) => (
   </g>
 );
 
-/** Side view of a flower: petals around the opening and a clear tube below. */
-function Flower({ color = petal, tall = false, children }) {
-  const end = tall ? 84 : 58;
-  return (
-    <g>
-      <path d={`M20 14h24V${end}H20z`} fill={color} opacity={0.2} />
-      <path d={`M20 14V${end}M44 14V${end}`} stroke={color} strokeWidth={4} strokeLinecap="butt" />
-      {children}
-      <path d="M20 16C10 17 5 11 6 3c8 0 14 4 14 13zM44 16c10 1 15-5 14-13c-8 0-14 4-14 13z" fill={color} stroke={color} strokeWidth={2} />
+/** Side view of a flower, from figure 9-12 of the manual. Balls count above the middle ring. */
+const Flower = ({ ring = 51, base = 61, children }) => (
+  <g>
+    <path d={`M25 ${ring}V${base}M39 ${ring}V${base}`} stroke={steel} strokeWidth={2.5} />
+    {children}
+    <g strokeLinecap="butt">
+      <path d={`M21 5V${ring}M43 5V${ring}`} stroke={green} strokeWidth={5} />
+      <path d="M16 4.5h32" stroke={orange} strokeWidth={5} />
+      <path d={`M16 ${ring}h32M14 ${base}h36`} stroke="currentColor" strokeWidth={4} />
     </g>
-  );
-}
+  </g>
+);
 
 const Person = ({ x, y, scale = 1, color = "currentColor" }) => (
   <g transform={`translate(${x} ${y}) scale(${scale})`} fill={color} stroke="none">
@@ -134,17 +141,18 @@ const drawings = {
   hive: <Hive />,
   cell: (
     <>
-      <Ball x={22} y={23} r={8.5} />
-      <Ball x={42} y={23} r={8.5} />
-      <Ball x={32} y={12} r={8.5} />
-      <path d="M8 26l6 32h36l6-32z" fill={red} stroke={red} strokeWidth={4} />
+      <path d="M32 7L58 23V55H6V23z" fill={steel} opacity={0.25} />
+      <Ball x={17} y={44} r={8} />
+      <Ball x={47} y={44} r={8} />
+      <Ball x={32} y={42} r={10} color={red} />
+      <path d="M32 7L58 23V55H6V23z" fill="none" stroke={red} strokeWidth={6} />
     </>
   ),
   flower: (
     <Flower>
-      <Ball x={32} y={49} r={9} />
-      <Ball x={32} y={30} r={9} />
-      <Ball x={32} y={10} r={9} />
+      <Ball x={32} y={41.5} r={7} />
+      <Ball x={32} y={27.8} r={7} />
+      <Ball x={32} y={14} r={7} />
     </Flower>
   ),
   garden: (
@@ -159,8 +167,8 @@ const drawings = {
   zone: <Zone />,
   tip: (
     <>
-      <g transform="translate(3.5 9) scale(.89)"><Hive /></g>
-      <Arrow d="M7 24A27 27 0 0 1 35 9M27 3l9 6l-6 9" />
+      <g transform="translate(4 7) scale(.88)"><Hive /></g>
+      <Arrow d="M5 24A28 28 0 0 1 28 7M20 3l8.5 4l-4.5 8" />
     </>
   ),
   leave: (
@@ -176,18 +184,19 @@ const drawings = {
     </Zone>
   ),
   top: (
-    <Flower color={red}>
-      <Ball x={32} y={49} r={9} color={blue} />
-      <Ball x={32} y={30} r={9} />
-      <Ball x={32} y={11} r={9} color={red} />
+    <Flower>
+      <Ball x={32} y={41.5} r={7.5} color={blue} />
+      <Ball x={32} y={28} r={6} />
+      <Ball x={32} y={14.5} r={7.5} color={red} />
+      <Arrow d="M2 14.5h9M7 8.5l6 6l-6 6M62 14.5h-9M57 8.5l-6 6l6 6" color={red} />
     </Flower>
   ),
   bottom: (
     <Flower>
-      <Ball x={32} y={49} r={9} color={blue} />
-      <Ball x={32} y={30} r={9} faint />
-      <Ball x={32} y={11} r={9} color={red} faint />
-      <Arrow d="M4 49h9M8 43l6 6l-6 6M60 49h-9M56 43l-6 6l6 6" color={blue} />
+      <Ball x={32} y={41.5} r={7.5} color={blue} />
+      <Ball x={32} y={28} r={6} faint />
+      <Ball x={32} y={14.5} r={7.5} color={red} faint />
+      <Arrow d="M2 41h9M7 35l6 6l-6 6M62 41h-9M57 35l-6 6l6 6" color={blue} />
     </Flower>
   ),
   pin: (
@@ -278,15 +287,16 @@ const drawings = {
 
 export const iconNames = Object.keys(drawings);
 
-/** One filled flower, with the points it gives each alliance next to the ball that decides them. */
+/** One full flower. The ball under the middle ring does not count. */
 export function FlowerPicture() {
   return (
-    <svg className="m-flower-tube" viewBox="0 0 64 88" aria-hidden="true">
-      <Flower tall color={red}>
-        <Ball x={32} y={75} r={9} />
-        <Ball x={32} y={55} r={9} color={blue} />
-        <Ball x={32} y={35} r={9} />
-        <Ball x={32} y={15} r={9} color={red} />
+    <svg className="m-flower-tube" viewBox="8 0 48 98" aria-hidden="true">
+      <Flower ring={76} base={95}>
+        <Ball x={32} y={18} r={8} color={red} />
+        <Ball x={32} y={33} r={7} />
+        <Ball x={32} y={48} r={8} color={blue} />
+        <Ball x={32} y={63} r={7} />
+        <Ball x={32} y={86} r={7} faint />
       </Flower>
     </svg>
   );

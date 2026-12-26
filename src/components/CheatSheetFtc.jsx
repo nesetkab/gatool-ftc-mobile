@@ -17,6 +17,10 @@ const FlowerExample = () => (
       <b>5</b>
       <span>Bottom nectar bonus.</span>
     </div>
+    <div className="m-flower-under">
+      <b>0</b>
+      <span>Below the middle ring.</span>
+    </div>
   </div>
 );
 

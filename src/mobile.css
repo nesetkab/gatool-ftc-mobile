@@ -1188,8 +1188,8 @@ summary.m-foul::-webkit-details-marker { display: none; }
 /* The two notes sit level with the top and the bottom nectar. */
 .m-flower-example {
   display: grid;
-  grid-template: 1fr 1fr / 76px 1fr;
-  gap: 4px 12px;
+  grid-template: 3fr 2fr 2fr / 62px 1fr;
+  gap: 4px 14px;
   max-width: 420px;
   margin-top: 8px;
   padding: 12px;
@@ -1197,11 +1197,12 @@ summary.m-foul::-webkit-details-marker { display: none; }
   border-radius: 10px;
   background: var(--m-surface);
 }
-.m-flower-tube { grid-row: 1 / 3; width: 76px; height: 104px; align-self: center; }
+.m-flower-tube { grid-row: 1 / 4; width: 62px; height: 126px; align-self: center; }
 .m-flower-example > div { display: flex; align-items: center; gap: 10px; font-size: 0.875rem; line-height: 1.3; text-align: left; }
 .m-flower-example b { flex: none; width: 34px; padding: 5px 0; border-radius: 7px; color: #fff; font-size: 1.125rem; line-height: 1.2; text-align: center; }
 .m-flower-top b { background: var(--m-red); }
 .m-flower-bottom b { background: var(--m-blue); }
+.m-flower-under b { border: 1px solid var(--m-line); color: inherit; }
 
 .is-phone img.m-map { display: block; width: 100%; max-width: min(520px, calc(100dvh - 160px)); height: auto; margin: 12px auto 0; border-radius: 8px; }
 
