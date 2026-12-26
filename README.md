@@ -2,7 +2,7 @@
 
 A fork of [gatool](https://github.com/arthurlockman/gatool-ui), the ***FIRST®*** Game Announcer tool, rebuilt for FTC announcers who work from a phone. The original by Arthur Rosa, Arthur Lockman, James Lockman and contributors is at [gatool.org](https://gatool.org). This fork is not run by them or by ***FIRST***.
 
-![Announce, glance, one team open, and focus mode in dark mode](docs/screenshots/render.png)
+![Announce, glance, the word list, and focus mode in dark mode](docs/screenshots/render.png)
 
 More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They use the real 2026 Beehive Qualifier.
 
@@ -13,6 +13,7 @@ More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They
 - Announce has two views. Intro is one card per team in reading order. Glance is all four robots at once, and a tap opens one of them.
 - Focus mode, top right on Announce and Play-by-play, hides both bottom bars.
 - Play-by-play fits all four robots on one screen, in field order.
+- Cheat sheet is a tab, with scoring, a word list and a field map as text instead of one wide picture. The team flashcards are gone.
 - Schedule filters by team or upcoming, and jumps straight to Announce.
 - Ranks, teams, scores, bracket and cheat sheet all fit or scroll on a 320px screen.
 - The screen stays on while Announce or Play-by-play is open.
