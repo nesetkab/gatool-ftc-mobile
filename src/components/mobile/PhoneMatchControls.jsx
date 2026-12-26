@@ -32,7 +32,7 @@ export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode,
   return (
     <div className="m-match">
       <div className="m-match-line">
-        <h1 className="m-match-title">
+        <h1 key={matchDetails?.description} className="m-match-title">
           {adHocMode ? "Test match" : matchDetails?.description ?? "No match"}
         </h1>
         {showClock && <time className="m-match-clock">{now.format(timeFormat.value)}</time>}
@@ -43,7 +43,7 @@ export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode,
         </p>
       )}
       {posted && (
-        <div className="m-score">
+        <div key={matchDetails.description} className="m-score">
           <Score color={left} matchDetails={matchDetails} />
           <span className="m-score-result">{resultWords[winner]}</span>
           <Score color={right} matchDetails={matchDetails} />

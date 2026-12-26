@@ -9,6 +9,10 @@ import { MARKS, MATCH_LENGTH } from "../../utils/matchTimer";
 const HOLD_MS = 400;
 // A finger is never perfectly still.
 const DRIFT_PX = 12;
+const GO_MS = 400;
+// These beats get called out loud.
+const callsOut = ({ phase, clock }) =>
+  phase === "transition" || (phase === "last" && Number(clock.slice(2)) <= 10);
 const notHere = ".m-matchbar, select, input, textarea, a";
 
 /**
@@ -17,7 +21,8 @@ const notHere = ".m-matchbar, select, input, textarea, a";
  */
 function useHold(active, onLetGo) {
   const scroller = useContext(ScrollContainerContext);
-  const [held, setHeld] = useState(false);
+  // Where the finger is, or null.
+  const [held, setHeld] = useState(null);
   const letGo = useRef(onLetGo);
   useEffect(() => {
     letGo.current = onLetGo;
@@ -34,7 +39,7 @@ function useHold(active, onLetGo) {
       clearTimeout(press?.timer);
       press = null;
       ready = false;
-      setHeld(false);
+      setHeld(null);
     };
     const down = (event) => {
       swallowClick = false;
@@ -45,7 +50,7 @@ function useHold(active, onLetGo) {
         y: event.clientY,
         timer: setTimeout(() => {
           ready = true;
-          setHeld(true);
+          setHeld({ "--x": `${event.clientX}px`, "--y": `${event.clientY}px` });
           navigator.vibrate?.(30);
         }, HOLD_MS),
       };
@@ -115,8 +120,15 @@ export default function MatchTimer({ match }) {
   const now = useMatchTimer(match);
   const running = Boolean(now) && now.phase !== "over";
   const [asking, setAsking] = useState(false);
+  const [going, setGoing] = useState(false);
+  useEffect(() => {
+    if (!going) return undefined;
+    const timer = setTimeout(() => setGoing(false), GO_MS);
+    return () => clearTimeout(timer);
+  }, [going]);
   const start = () => {
     setAsking(false);
+    setGoing(true);
     setMatchTimer({ startedAt: Date.now(), match });
   };
   const stop = () => {
@@ -142,8 +154,11 @@ export default function MatchTimer({ match }) {
     <>
       {now ? (
         <div className={`m-countdown m-countdown--${now.phase}`}>
-          <b className="m-countdown-clock" role="timer">{now.clock}</b>
-          <span className="m-countdown-label">{now.label}</span>
+          {/* A new key plays the pop again. */}
+          <b key={callsOut(now) ? now.clock : now.phase} className="m-countdown-clock" role="timer">
+            {now.clock}
+          </b>
+          <span key={now.label} className="m-countdown-label">{now.label}</span>
           <button
             type="button"
             className="m-countdown-close"
@@ -170,12 +185,18 @@ export default function MatchTimer({ match }) {
           <span className="m-countdown-label">Hold the screen, let go to start</span>
         </button>
       )}
-      {held &&
+      {(held || going) &&
         createPortal(
-          <div className="m-armed" role="status">
-            <b>2:30</b>
-            <span>Let go to start</span>
-          </div>,
+          held ? (
+            <div key="held" className="m-armed" role="status" style={held}>
+              <b>2:30</b>
+              <span>Let go to start</span>
+            </div>
+          ) : (
+            <div key="go" className="m-armed m-armed--go" aria-hidden="true">
+              <b>Go!</b>
+            </div>
+          ),
           document.body
         )}
     </>

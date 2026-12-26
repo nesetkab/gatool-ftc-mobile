@@ -46,6 +46,7 @@ import { clearAvatarCache } from "./components/TeamAvatar";
 import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import "./mobile.css";
+import "./motion.css";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNotifications } from "hooks/useNotifications";
 import useIsPhone from "hooks/useIsPhone";

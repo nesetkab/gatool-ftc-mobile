@@ -40,7 +40,7 @@ function Robot({ x, y, scale = 1, color = steel, off = false }) {
       {off ? (
         <path d="M-7-1.5l4 4m0-4l-4 4M3-1.5l4 4m0-4l-4 4" stroke="#fff" strokeWidth={1.8} />
       ) : (
-        <g fill="#fff"><circle cx={-5} cy={0.5} r={2.4} /><circle cx={5} cy={0.5} r={2.4} /></g>
+        <g className="m-mv-eyes" fill="#fff"><circle cx={-5} cy={0.5} r={2.4} /><circle cx={5} cy={0.5} r={2.4} /></g>
       )}
     </g>
   );
@@ -57,13 +57,15 @@ const SideCell = ({ corners: [a, b, c, d] }) => (
 );
 
 /** Side view, from figure 9-10 of the manual with shorter legs. */
-const Hive = () => (
+const Hive = ({ tips = false }) => (
   <g>
     <path d="M35 31L18 60M35 31L52 60M13 60.5h44" fill="none" stroke={steel} strokeWidth={4} />
-    <path d="M14 46L27 38L35 31L48 27L59 20" fill="none" stroke={steel} strokeWidth={3.5} />
-    <SideCell corners={["17 23", "5 30", "14 46", "26 39"]} />
-    <SideCell corners={["38 11", "50 4", "59.5 20", "48 27"]} />
-    <Ball x={48.5} y={16} r={5.5} />
+    <g className={tips ? "m-mv-tip" : undefined}>
+      <path d="M14 46L27 38L35 31L48 27L59 20" fill="none" stroke={steel} strokeWidth={3.5} />
+      <SideCell corners={["17 23", "5 30", "14 46", "26 39"]} />
+      <SideCell corners={["38 11", "50 4", "59.5 20", "48 27"]} />
+      <g className={tips ? "m-mv-ball" : undefined}><Ball x={48.5} y={16} r={5.5} /></g>
+    </g>
     <circle cx={35} cy={31} r={3.5} fill="currentColor" />
   </g>
 );
@@ -150,9 +152,9 @@ const drawings = {
   ),
   flower: (
     <Flower>
-      <Ball x={32} y={41.5} r={7} />
-      <Ball x={32} y={27.8} r={7} />
-      <Ball x={32} y={14} r={7} />
+      {[41.5, 27.8, 14].map((y) => (
+        <g key={y} className="m-mv-fall"><Ball x={32} y={y} r={7} /></g>
+      ))}
     </Flower>
   ),
   garden: (
@@ -167,20 +169,20 @@ const drawings = {
   zone: <Zone />,
   tip: (
     <>
-      <g transform="translate(4 7) scale(.88)"><Hive /></g>
-      <Arrow d="M5 24A28 28 0 0 1 28 7M20 3l8.5 4l-4.5 8" />
+      <g transform="translate(4 7) scale(.88)"><Hive tips /></g>
+      <g className="m-mv-cue"><Arrow d="M5 24A28 28 0 0 1 28 7M20 3l8.5 4l-4.5 8" /></g>
     </>
   ),
   leave: (
     <>
       <path d="M5 6v52" stroke="currentColor" strokeWidth={5} />
-      <Robot x={42} y={24} scale={1.1} />
+      <g className="m-mv-leave"><Robot x={42} y={24} scale={1.1} /></g>
       <Arrow d="M15 53h40M47 45l8 8l-8 8" color={pollen} />
     </>
   ),
   park: (
     <Zone>
-      <Robot x={32} y={32} scale={0.95} />
+      <g className="m-mv-park"><Robot x={32} y={32} scale={0.95} /></g>
     </Zone>
   ),
   top: (
@@ -188,7 +190,7 @@ const drawings = {
       <Ball x={32} y={41.5} r={7.5} color={blue} />
       <Ball x={32} y={28} r={6} />
       <Ball x={32} y={14.5} r={7.5} color={red} />
-      <Arrow d="M2 14.5h9M7 8.5l6 6l-6 6M62 14.5h-9M57 8.5l-6 6l6 6" color={red} />
+      <g className="m-mv-point"><Arrow d="M2 14.5h9M7 8.5l6 6l-6 6M62 14.5h-9M57 8.5l-6 6l6 6" color={red} /></g>
     </Flower>
   ),
   bottom: (
@@ -196,14 +198,14 @@ const drawings = {
       <Ball x={32} y={41.5} r={7.5} color={blue} />
       <Ball x={32} y={28} r={6} faint />
       <Ball x={32} y={14.5} r={7.5} color={red} faint />
-      <Arrow d="M2 41h9M7 35l6 6l-6 6M62 41h-9M57 35l-6 6l6 6" color={blue} />
+      <g className="m-mv-point"><Arrow d="M2 41h9M7 35l6 6l-6 6M62 41h-9M57 35l-6 6l6 6" color={blue} /></g>
     </Flower>
   ),
   pin: (
     <>
       <path d="M61 8v48" stroke="currentColor" strokeWidth={5} />
       <Robot x={43} y={32} scale={0.86} color={blue} />
-      <Robot x={14.5} y={32} scale={0.86} color={red} />
+      <g className="m-mv-push"><Robot x={14.5} y={32} scale={0.86} color={red} /></g>
     </>
   ),
   swarm: (
@@ -273,13 +275,13 @@ const drawings = {
     </>
   ),
   train: (
-    <g>
+    <g className="m-mv-chug">
       <path d="M8 27h32v20H8z" fill={red} stroke={red} strokeWidth={3} />
       <path d="M38 13h18v34H38z" fill={red} stroke={red} strokeWidth={3} />
       <path d="M33 11h28" stroke="currentColor" strokeWidth={5} />
       <path d="M42 20h10v10H42z" fill="#fff" />
       <path d="M12 25V15h9v10" fill="currentColor" stroke="currentColor" strokeWidth={2} />
-      <path d="M8 6h5M19 6h5" stroke={steel} strokeWidth={4.5} />
+      <path className="m-mv-smoke" d="M8 6h5M19 6h5" stroke={steel} strokeWidth={4.5} />
       <g fill="currentColor"><circle cx={15} cy={51} r={7} /><circle cx={32} cy={51} r={7} /><circle cx={49} cy={51} r={7} /></g>
     </g>
   ),
@@ -292,11 +294,12 @@ export function FlowerPicture() {
   return (
     <svg className="m-flower-tube" viewBox="8 0 48 98" aria-hidden="true">
       <Flower ring={76} base={95}>
-        <Ball x={32} y={18} r={8} color={red} />
-        <Ball x={32} y={33} r={7} />
-        <Ball x={32} y={48} r={8} color={blue} />
-        <Ball x={32} y={63} r={7} />
-        <Ball x={32} y={86} r={7} faint />
+        {/* In the order that they drop. */}
+        <g className="m-mv-fall"><Ball x={32} y={86} r={7} faint /></g>
+        <g className="m-mv-fall"><Ball x={32} y={63} r={7} /></g>
+        <g className="m-mv-fall"><Ball x={32} y={48} r={8} color={blue} /></g>
+        <g className="m-mv-fall"><Ball x={32} y={33} r={7} /></g>
+        <g className="m-mv-fall"><Ball x={32} y={18} r={8} color={red} /></g>
       </Flower>
     </svg>
   );

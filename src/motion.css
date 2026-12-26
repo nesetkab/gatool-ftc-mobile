@@ -1,0 +1,185 @@
+/* Everything that moves on a phone. All of it is short, none of it blocks a tap,
+   and none of it runs when the phone is set to reduce motion.
+
+   Pages hold fixed bars, and a transform on a parent would drag those along.
+   So a page itself may only fade, and the things inside it move. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- moving around ---------- */
+
+  .is-phone .app-layout-main > * { animation: m-fade 0.18s ease-out; }
+
+  .m-tabbar,
+  .m-matchbar { animation: m-from-below 0.24s ease-out backwards; }
+
+  .m-tab.active .m-tab-icon { animation: m-pop 0.3s ease-out; }
+
+  .m-list > *,
+  .m-cheats > section,
+  .m-cheats > img { animation: m-rise 0.24s ease-out backwards; }
+
+  .m-list > :nth-child(2) { animation-delay: 0.03s; }
+  .m-list > :nth-child(3) { animation-delay: 0.06s; }
+  .m-list > :nth-child(4) { animation-delay: 0.09s; }
+  .m-list > :nth-child(5) { animation-delay: 0.12s; }
+  .m-list > :nth-child(6) { animation-delay: 0.15s; }
+  .m-list > :nth-child(n + 7) { animation-delay: 0.18s; }
+
+  .m-segments button { transition: background-color 0.18s, color 0.18s; }
+
+  .m-button,
+  .m-tab,
+  .m-sheet-link,
+  .m-matchbar-step,
+  .m-header-focus,
+  .m-icon-button,
+  .m-game-tile,
+  .m-tile-face { transition: transform 0.12s ease-out; }
+
+  .m-button:active,
+  .m-tab:active,
+  .m-sheet-link:active,
+  .m-matchbar-step:active,
+  .m-header-focus:active,
+  .m-icon-button:active,
+  button.m-game-tile:active,
+  .m-tile-face:active { transform: scale(0.94); }
+
+  .m-fold[open] > .m-fold-body,
+  details[open] > .m-foul-text,
+  .m-game-meaning { animation: m-drop 0.2s ease-out; }
+  .m-fold > summary::after { transition: transform 0.2s ease-out, margin-top 0.2s ease-out; }
+
+  /* ---------- announce ---------- */
+
+  /* --turn is 1 for a later match, -1 for an earlier one, 0 for a fresh page. */
+  .m-match-title,
+  .m-score,
+  .m-tile,
+  section.m-alliance > .m-team { animation: m-turn 0.26s cubic-bezier(0.2, 0.8, 0.3, 1) backwards; }
+
+  .m-tile:nth-child(2),
+  section.m-alliance > .m-team:nth-child(2) { animation-delay: 0.04s; }
+  .m-tile:nth-child(3),
+  section.m-alliance > .m-team:nth-child(3) { animation-delay: 0.08s; }
+  .m-tile:nth-child(4),
+  section.m-alliance > .m-team:nth-child(4) { animation-delay: 0.12s; }
+
+  .m-tile--open .m-team { animation: m-fade 0.3s ease-out; }
+
+  /* ---------- match timer ---------- */
+
+  .m-armed { animation: m-grow 0.36s ease-out; }
+  .m-armed b { animation: m-breathe 1s ease-in-out infinite; }
+  .m-armed--go { animation: m-gone 0.4s ease-in forwards; }
+  .m-armed--go b { animation: m-pop 0.3s ease-out; }
+  .m-countdown { transition: background-color 0.3s, color 0.3s; }
+  .m-countdown-clock,
+  .m-countdown-label { animation: m-pop 0.3s ease-out; }
+  .m-header-timer { animation: m-pop 0.3s ease-out; }
+
+  /* ---------- dad jokes ---------- */
+
+  .m-joke-setup { animation: m-rise 0.3s ease-out; }
+  .m-joke-punchline { animation: m-punch 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) 0.7s backwards; }
+
+  /* ---------- cheat sheet drawings ---------- */
+
+  /* They play, then rest for most of the time, so they do not nag. */
+  .m-mv-tip,
+  .m-mv-cue,
+  .m-mv-ball,
+  .m-mv-leave,
+  .m-mv-park,
+  .m-mv-push,
+  .m-mv-point,
+  .m-mv-chug,
+  .m-mv-smoke,
+  .m-mv-eyes { animation: 5s ease-in-out infinite; }
+
+  .m-mv-tip { transform-origin: 35px 31px; animation-name: m-hive-tip; }
+  .m-mv-cue,
+  .m-mv-ball { animation-name: m-spill; }
+  .m-mv-leave { animation-name: m-leave; }
+  .m-mv-park { animation-name: m-park; }
+  .m-mv-push { animation-name: m-push; }
+  .m-mv-point { transform-origin: 32px 32px; animation-name: m-point; animation-duration: 2.4s; }
+  .m-mv-chug { animation-name: m-chug; }
+  .m-mv-smoke { animation-name: m-smoke; }
+  .m-mv-eyes { transform-origin: 0 0.5px; animation-name: m-blink; animation-duration: 4s; }
+
+  .m-mv-fall { animation: m-fall 0.5s cubic-bezier(0.5, 0, 0.8, 0.6) backwards; }
+  .m-mv-fall:nth-of-type(2) { animation-delay: 0.25s; }
+  .m-mv-fall:nth-of-type(3) { animation-delay: 0.5s; }
+  .m-mv-fall:nth-of-type(4) { animation-delay: 0.75s; }
+  .m-mv-fall:nth-of-type(5) { animation-delay: 1s; }
+
+  /* The points come up once their balls have landed. */
+  .m-flower-example b { animation: m-pop-in 0.3s ease-out backwards; }
+  .m-flower-under b { animation-delay: 0.5s; }
+  .m-flower-bottom b { animation-delay: 1s; }
+  .m-flower-top b { animation-delay: 1.5s; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .m-armed--go { display: none; }
+}
+
+@keyframes m-fade { from { opacity: 0; } }
+@keyframes m-from-below { from { transform: translateY(100%); } }
+@keyframes m-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes m-drop { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes m-pop { 40% { transform: scale(1.18); } }
+@keyframes m-pop-in { from { opacity: 0; transform: scale(0.4); } 70% { transform: scale(1.15); } }
+@keyframes m-punch { from { opacity: 0; transform: scale(0.7); } }
+
+@keyframes m-turn {
+  from {
+    opacity: 0;
+    transform: translate(calc(var(--turn, 0) * 56px), calc((1 - var(--turn, 0) * var(--turn, 0)) * 14px));
+  }
+}
+
+@keyframes m-grow {
+  from { clip-path: circle(0 at var(--x) var(--y)); }
+  to { clip-path: circle(125vmax at var(--x) var(--y)); }
+}
+
+@keyframes m-breathe { 50% { transform: scale(1.06); } }
+@keyframes m-gone { 40% { opacity: 1; } to { opacity: 0; } }
+
+/* A real hive swings 60 degrees, from 30 one way to 30 the other. */
+@keyframes m-hive-tip {
+  0%, 30% { transform: rotate(0); }
+  44%, 76% { transform: rotate(60deg); }
+  90%, 100% { transform: rotate(0); }
+}
+
+@keyframes m-spill { 0%, 32% { opacity: 1; } 40%, 92% { opacity: 0; } 100% { opacity: 1; } }
+
+@keyframes m-leave {
+  0%, 12% { transform: translateX(-16px); opacity: 1; }
+  34%, 92% { transform: translateX(0); opacity: 1; }
+  96% { transform: translateX(0); opacity: 0; }
+  97% { transform: translateX(-16px); opacity: 0; }
+  100% { transform: translateX(-16px); opacity: 1; }
+}
+
+@keyframes m-park {
+  0% { transform: translateY(30px); opacity: 0; }
+  6% { transform: translateY(30px); opacity: 1; }
+  30%, 94% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(0); opacity: 0; }
+}
+
+@keyframes m-push {
+  0%, 40%, 100% { transform: translateX(0); }
+  10%, 26% { transform: translateX(-5px); }
+  16%, 32% { transform: translateX(1px); }
+}
+
+@keyframes m-point { 50% { transform: scaleX(0.9); } }
+@keyframes m-chug { 0%, 40%, 100% { transform: translate(0); } 8%, 24% { transform: translate(1px, -2px); } 16%, 32% { transform: translate(-1px, 0); } }
+@keyframes m-smoke { 0%, 40%, 100% { opacity: 1; transform: translate(0); } 20% { opacity: 0.2; transform: translate(-4px, -3px); } }
+@keyframes m-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes m-fall { from { opacity: 0; transform: translateY(-70px); } 30% { opacity: 1; } }

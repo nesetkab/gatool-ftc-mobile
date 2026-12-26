@@ -8,7 +8,7 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { useSwipeable } from "react-swipeable";
 import moment from "moment";
 import { isFtcLayout, teamsPerMatch } from "../utils/programConstants";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import NotificationBanner from "components/NotificationBanner";
 import EventNotificationBanner from "components/EventNotificationBanner";
 import useIsPhone from "../hooks/useIsPhone";
@@ -81,6 +81,11 @@ function AnnouncePage({
   // Reset scroll position when navigating to a different match
   // Reset both Announce and Play By Play scroll positions when match changes
   const previousMatchRef = useRef(currentMatch);
+  // Teams slide in from the side that the match comes from.
+  const [turn, setTurn] = useState({ match: currentMatch, by: 0 });
+  if (turn.match !== currentMatch) {
+    setTurn({ match: currentMatch, by: turn.match ? Math.sign(currentMatch - turn.match) : 0 });
+  }
   useEffect(() => {
     if (previousMatchRef.current !== currentMatch && previousMatchRef.current !== undefined) {
       scrollToTop();
@@ -530,7 +535,7 @@ function AnnouncePage({
         (schedule?.length > 0 ||
           practiceSchedule?.schedule.length > 0 ||
           adHocMode) && (
-          <Container fluid {...swipeHandlers}>
+          <Container fluid {...swipeHandlers} style={{ "--turn": turn.by }}>
             <TopButtons
               blueFirst={fieldOrder[0].startsWith("Blue")}
               previousMatch={previousMatch}
@@ -583,6 +588,7 @@ function AnnouncePage({
               />
             ) : (
               <AnnounceCards
+                key={matchDetails.description}
                 {...phoneCardProps}
                 displayOrder={displayOrder}
                 teamDetails={teamDetails}

@@ -13,8 +13,8 @@ function DadJokesPage() {
   return (
     <div className="m-joke">
       <div className="m-joke-text" aria-live="polite">
-        <p className="m-joke-setup">{setup}</p>
-        <p className="m-joke-punchline">{punchline}</p>
+        <p key={setup} className="m-joke-setup">{setup}</p>
+        <p key={punchline} className="m-joke-punchline">{punchline}</p>
       </div>
       <p className="m-joke-count">
         {index + 1} of {count}
