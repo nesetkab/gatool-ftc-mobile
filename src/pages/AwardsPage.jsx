@@ -135,12 +135,12 @@ function AwardsPage() {
                 <Alert variant="warning" className="gatool-awaiting-message">You need to select an event before you can see anything here.</Alert>
             </div>}
             {selectedEvent && (!teamList || teamList?.teams.length === 0) && <div>
-                <h4>{eventLabel}</h4>
+                <h4 className="m-page-title">{eventLabel}</h4>
                 <Alert variant="warning" className="gatool-awaiting-message"><div><img src="loadingIcon.gif" alt="Loading data..." /></div><div>Awaiting team data for {eventLabel}</div></Alert>
             </div>}
             {selectedEvent && teamList?.teams.length > 0 &&
                 <Container fluid>
-                    <h4>{eventLabel}</h4>
+                    <h4 className="m-page-title">{eventLabel}</h4>
                     <p>When it's time for Awards, simply tap a team when their number is called, announce the team, and click <b>Congratulations.</b></p>
                     <div>
                         <Form onSubmit={handleFilterSelect}>

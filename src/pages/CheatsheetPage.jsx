@@ -158,11 +158,13 @@ function CheatsheetPage() {
       )}
       {ftcMode && ftcMode.value !== "FIRSTGlobal" && (
         <>
-          <img
-            src="/cheatsheet/biobuzz_cheat_sheet_10132026.png"
-            width="100%"
-            alt="Cheatsheet"
-          ></img>
+          <div className="m-cheatsheet">
+            <img
+              src="/cheatsheet/biobuzz_cheat_sheet_10132026.png"
+              width="100%"
+              alt="Cheatsheet"
+            />
+          </div>
           <div>
             <h3>
               You can <br />

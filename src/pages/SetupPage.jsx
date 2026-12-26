@@ -10,6 +10,7 @@ import { useState } from "react";
 import { toast } from "react-toastify";
 import { isSafari, isChrome, fullBrowserVersion, browserVersion, isIOS, osVersion, browserName, isDesktop, isTablet, isMobile } from "react-device-detect";
 import { playoffOverrideMenu, playoffOverrideMenuFTC, playoffOverrideMenuOffseason } from "data/appConfig";
+import useIsPhone from "../hooks/useIsPhone";
 import { useSettings } from "contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
 import { useEventActions } from "contexts/EventActionsContext";
@@ -168,6 +169,7 @@ function SetupPage({
         nonStandardPlayoffs, setNonStandardPlayoffs,
     } = useSettings();
     const isOnline = useOnlineStatus();
+    const isPhone = useIsPhone();
     const firstGlobalMode = ftcMode?.value === "FIRSTGlobal";
     const canEdit = canEditTeamData({ isAuthenticated, user, firstGlobalMode });
     const PWASupported = isCacheRefreshSupported({ isSafari, isChrome, isIOS, browserVersion, fullBrowserVersion, osVersion });
@@ -422,7 +424,7 @@ function SetupPage({
                 <Col sm={3}><b>Choose a year...</b><br /><Select classNamePrefix="gatool-rs" options={ftcMode === false ? supportedYears : (ftcMode?.value === "FIRSTGlobal" ? FGSupportedYears : (ftcMode ? FTCSupportedYears : []))} value={selectedYear} onChange={setSelectedYear} isDisabled={!isOnline || ftcMode === null} placeholder={ftcMode === null ? "Select program first" : "Select a year"} />
                 </Col>
                 <Col sm={7}>
-                    {eventList && <span><b>...then choose {ftcMode?.value === "FIRSTGlobal" ? "a field set" : "an event"}.</b><br /><Select classNamePrefix="gatool-rs"
+                    {eventList && <span><b>{isPhone ? "Choose" : "...then choose"} {ftcMode?.value === "FIRSTGlobal" ? "a field set" : "an event"}{isPhone ? "..." : "."}</b><br /><Select classNamePrefix="gatool-rs"
                         options={filterEvents(eventList)}
                         placeholder={ftcMode === null ? "Select program first" : !selectedYear ? "Select season first" : (eventList?.length > 0 ? "Select an event" : "Loading event list")}
                         value={selectedEvent}
