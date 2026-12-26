@@ -88,18 +88,19 @@ function useScrollPosition(pageKey, shouldRememberScroll = true, shouldScrollToT
 
     // Otherwise, restore scroll position if we should remember it
     if (effectiveShouldRememberScroll && !hasRestoredRef.current) {
-      const savedPosition = sessionStorage.getItem(`scrollPosition_${pageKey}`);
-      if (savedPosition) {
-        const position = parseInt(savedPosition, 10);
-        const restoreScroll = () => setScrollTop(position);
-        restoreScroll();
+      // A first visit starts at the top. All pages share one scroll container,
+      // so it would otherwise open where the last page was left.
+      const position = parseInt(sessionStorage.getItem(`scrollPosition_${pageKey}`), 10) || 0;
+      const restoreScroll = () => setScrollTop(position);
+      restoreScroll();
+      // Further down, the list may still have to grow. The top is always there,
+      // and trying again would fight someone who already started to scroll.
+      if (position > 0) {
         requestAnimationFrame(restoreScroll);
         setTimeout(restoreScroll, 0);
         setTimeout(restoreScroll, 50);
-        hasRestoredRef.current = true;
-      } else {
-        hasRestoredRef.current = true;
       }
+      hasRestoredRef.current = true;
     } else if (!effectiveShouldRememberScroll && !hasRestoredRef.current) {
       setScrollTop(0);
       hasRestoredRef.current = true;
