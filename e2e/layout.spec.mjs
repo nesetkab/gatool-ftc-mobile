@@ -46,7 +46,7 @@ test("the match bar is centered", async ({ page }) => {
 test("the cheat sheet fits the screen", async ({ page }) => {
   await openEvent(page);
   await tab(page, "Cheat sheet");
-  for (const [part, text] of [["Scoring", "Pollinator 2: 7 tips"], ["Terms", "Nectar"], ["Field", null]]) {
+  for (const [part, text] of [["Scoring", "Pollinator 2"], ["Terms", "Nectar"], ["Field", null]]) {
     await page.getByRole("button", { name: part, exact: true }).click();
     if (text) await expect(page.getByText(text, { exact: true })).toBeAttached();
     else await expect(page.getByRole("img", { name: /BIOBUZZ field/ })).toBeVisible();

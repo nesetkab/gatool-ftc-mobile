@@ -42,8 +42,13 @@ export async function openEvent(page, overrides) {
   await page.goto("/");
   const picker = page.getByRole("combobox").nth(2);
   await expect(picker).toBeEnabled();
-  await picker.fill("Beehive Qualifier");
-  await page.getByRole("option", { name: "Beehive Qualifier" }).click();
+  // A tap that lands while the list is still opening can miss, so check the
+  // header and tap again.
+  await expect(async () => {
+    await picker.fill("Beehive Qualifier");
+    await page.getByRole("option", { name: "Beehive Qualifier" }).click();
+    await expect(page.getByRole("banner")).toContainText("Beehive Qualifier", { timeout: 3_000 });
+  }).toPass({ timeout: 20_000 });
   await tab(page, "Announce");
   await expect(page.getByRole("heading", { name: "Perfect Paradox" })).toBeVisible({ timeout: 30_000 });
 }
