@@ -19,6 +19,8 @@ export default defineConfig({
   },
   projects: [
     { name: "phone", testMatch: "phone.spec.mjs", use: { ...phone, viewport: { width: 390, height: 844 } } },
+    // The closest thing to an iPhone that runs without one.
+    { name: "safari", testMatch: /(phone|layout)\.spec\.mjs/, use: { ...phone, browserName: "webkit", launchOptions: {}, viewport: { width: 390, height: 664 } } },
     { name: "landscape", testMatch: "layout.spec.mjs", use: { ...phone, viewport: { width: 844, height: 390 } } },
     { name: "small", testMatch: "layout.spec.mjs", use: { ...phone, viewport: { width: 320, height: 640 } } },
     { name: "screenshots", testMatch: "screenshots.spec.mjs", use: { ...phone, viewport: { width: 390, height: 844 } } },

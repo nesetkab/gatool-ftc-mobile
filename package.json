@@ -56,7 +56,7 @@
     "test:ci": "vitest run --coverage.enabled --coverage.reporter=text --coverage.reporter=text-summary --coverage.reporter=json-summary --coverage.reporter=lcov",
     "build:cloudflare": "VITE_LOCAL_API_PROXY=true vite build",
     "deploy": "npm run build:cloudflare && wrangler deploy",
-    "e2e": "playwright test --project=phone --project=landscape --project=small",
+    "e2e": "playwright test --project=phone --project=safari --project=landscape --project=small",
     "screenshots": "FONTS=1 playwright test --project=screenshots"
   },
   "browserslist": {

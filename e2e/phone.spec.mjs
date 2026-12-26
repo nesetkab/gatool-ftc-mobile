@@ -28,9 +28,14 @@ test("fits all four robots on one play-by-play screen", async ({ page }) => {
   await openEvent(page);
   await tab(page, "Play");
   await expect(page.locator(".m-robot")).toHaveCount(4);
-  const lastRobot = await page.locator(".m-robot").last().boundingBox();
-  const matchBar = await page.locator(".m-matchbar").boundingBox();
-  expect(lastRobot.y + lastRobot.height).toBeLessThanOrEqual(matchBar.y);
+  // Match 27 is late enough to have the extra "RP to climb" row.
+  for (const match of ["1", "27"]) {
+    await page.getByLabel("Jump to match").selectOption(match);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Qualification ${match}`);
+    const lastRobot = await page.locator(".m-robot").last().boundingBox();
+    const matchBar = await page.locator(".m-matchbar").boundingBox();
+    expect.soft(lastRobot.y + lastRobot.height, `match ${match}`).toBeLessThanOrEqual(matchBar.y);
+  }
 });
 
 test("jumps to a playoff match and shows alliances", async ({ page }) => {
@@ -38,6 +43,11 @@ test("jumps to a playoff match and shows alliances", async ({ page }) => {
   await page.getByLabel("Jump to match").selectOption(String(event.qual.schedule.length + 1));
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Upper Bracket");
   await expect(page.locator(".m-team-alliance").first()).toContainText("Alliance");
+  await expect(page.getByRole("option", { name: "Upper R1 M1, played" })).toBeAttached();
+  await tab(page, "Schedule");
+  const codes = page.locator(".m-line-when b");
+  await expect(codes.last()).toHaveText("M10");
+  expect((await codes.allInnerTexts()).slice(-9)).toEqual(["M3", "M3+1", "M4", "M5", "M6", "M7", "M8", "M9", "M10"]);
 });
 
 test("filters the schedule, opens scores, and jumps to announce", async ({ page }) => {
