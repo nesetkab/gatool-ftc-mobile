@@ -4,6 +4,7 @@ import moment from "moment";
 import calculateBlueBanners from "../utils/calculateBlueBanners";
 import { useEventSelection } from "../contexts/EventSelectionContext";
 import { getApiBaseUrl, isFirstGlobalMode } from "../utils/programConstants";
+import { plainName } from "../utils/teamFacts";
 
 /**
  * Trims whitespace from each element in an array.
@@ -775,6 +776,7 @@ export function useTeamData(deps, opts = {}) {
               ) {
                 team.awards[yearKey].awards = team.awards[yearKey].awards.map(
                   (award) => {
+                    award.name = plainName(award.name);
                     award.highlight = awardsHilight(award.name);
                     award.eventName = isFirstGlobalMode(ftcMode)
                       ? "FIRST Global Challenge"

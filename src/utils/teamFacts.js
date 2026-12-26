@@ -44,10 +44,15 @@ export function recentAwards(team, { seasonYear, years = 3, showMinor = true } =
   );
 }
 
+/** FIRST sends some names with tags, like "<i>FIRST</i>® Leadership Award". */
+export function plainName(name) {
+  return typeof name === "string" ? name.replace(/<\/?[a-z][^>]*>/gi, "").trim() : name;
+}
+
 export function awardText(award, eventNames) {
   const event =
     eventNames?.[award.eventCode] || award.eventName || award.eventCode || award.code;
-  return _.compact([event, award.name, award.person]).join(": ");
+  return _.compact([event, plainName(award.name), plainName(award.person)]).join(": ");
 }
 
 export function round2(value) {

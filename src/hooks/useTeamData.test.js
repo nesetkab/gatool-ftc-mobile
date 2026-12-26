@@ -248,6 +248,7 @@ describe("useTeamData (FRC) — getTeamList", () => {
                   eventCode: "MAWOR",
                   awardId: 1,
                 },
+                { name: "<i>FIRST</i>® Leadership Award", eventCode: "MAWOR", awardId: 2 },
               ],
             },
           },
@@ -266,7 +267,8 @@ describe("useTeamData (FRC) — getTeamList", () => {
 
     const teams = deps.setTeamList.mock.calls[0][0];
     const team97 = teams.teams.find((t) => t.teamNumber === 97);
-    expect(team97.awards["2025"].awards).toHaveLength(1);
+    expect(team97.awards["2025"].awards).toHaveLength(2);
+    expect(team97.awards["2025"].awards[1].name).toBe("FIRST® Leadership Award");
     const merged = team97.awards["2025"].awards[0];
     // Awards formatting decorates each award with year + eventName + highlight.
     expect(merged).toMatchObject({

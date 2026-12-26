@@ -22,6 +22,12 @@ test("announces a match and moves to the next one", async ({ page }) => {
   await page.getByRole("button", { name: "Next match" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qualification 2");
   await expect(page.locator(".m-team-number").first()).toHaveText("25976");
+
+  // FIRST sends this award name with tags in it.
+  const tagged = page.getByRole("article").filter({ hasText: "16028" });
+  await tagged.getByRole("button", { name: /Show all \d+ awards/ }).click();
+  await expect(tagged).toContainText("FIRST® Leadership Award");
+  await expect(tagged).not.toContainText("<");
 });
 
 test("jumps to a playoff match and shows alliances", async ({ page }) => {

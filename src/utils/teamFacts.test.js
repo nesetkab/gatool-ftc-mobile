@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardText, ordinal, recentAwards, round2, seasonText, teamCity, teamField } from "./teamFacts";
+import { awardText, ordinal, plainName, recentAwards, round2, seasonText, teamCity, teamField } from "./teamFacts";
 
 describe("ordinal", () => {
   it.each([[1, "1st"], [2, "2nd"], [3, "3rd"], [4, "4th"], [11, "11th"], [12, "12th"], [13, "13th"], [21, "21st"], [112, "112th"]])(
@@ -56,6 +56,16 @@ describe("awards", () => {
     expect(awardText(award, {})).toBe("Fallback: Inspire Award");
     expect(awardText({ eventCode: "X", name: "Award", person: "Sam" })).toBe("X: Award: Sam");
   });
+});
+
+it.each([
+  ["<i>FIRST</i>® Leadership Award Finalists", "FIRST® Leadership Award Finalists"],
+  ["<i>FIRST</i><sup>®</sup> Leadership Award", "FIRST® Leadership Award"],
+  ["Inspire Award", "Inspire Award"],
+  ["Under < 5 and > 3", "Under < 5 and > 3"],
+  [undefined, undefined],
+])("plainName takes the tags out of %s", (name, plain) => {
+  expect(plainName(name)).toBe(plain);
 });
 
 it("round2 cuts to two places and keeps zero", () => {
