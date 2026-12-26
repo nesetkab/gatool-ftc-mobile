@@ -7,6 +7,8 @@ import { iconNames } from "./GameIcon";
 import FoulRows, { calm } from "./FoulRows";
 import HighScoreCard, { linesOf } from "./HighScoreCard";
 import PhoneStats, { groupRecords } from "./PhoneStats";
+import { buildScheduleRows } from "../../utils/scheduleRows";
+import PlayoffBracket, { bracketOf } from "./PlayoffBracket";
 import PlayoffList, { roundName } from "./PlayoffList";
 
 const teams = (red, blue) => [
@@ -27,7 +29,7 @@ describe("PlayoffList", () => {
   const first = { alliance: "Alliance 1" };
   const second = { alliance: "Alliance 2" };
   const props = {
-    schedules: {
+    rows: buildScheduleRows({
       ftcMode: { value: "FTCOnline" },
       playoffSchedule: {
         schedule: [
@@ -36,7 +38,7 @@ describe("PlayoffList", () => {
           match(2, "Final Bracket  Round 2 Match 2", [10, 11], [], null, null),
         ],
       },
-    },
+    }),
     alliances: {
       Lookup: { 10: first, 11: first, 20: second, 21: second },
       alliances: [
@@ -44,7 +46,7 @@ describe("PlayoffList", () => {
         { name: "Alliance 2", captain: 20, round1: 21 },
       ],
     },
-    teams: [{ teamNumber: 10, nameShort: "Tens" }],
+    nameOf: (number) => (number === 10 ? "Tens" : ""),
     remapNumberToString: String,
   };
 
@@ -55,7 +57,7 @@ describe("PlayoffList", () => {
     ]);
     expect(screen.getByText("M1+1")).toBeInTheDocument();
     expect(screen.getByText("TBD")).toBeInTheDocument();
-    expect(screen.getByText("Tens")).toBeInTheDocument();
+    expect(screen.getAllByText("Tens")).toHaveLength(4);
     expect(screen.getByText("1-0")).toBeInTheDocument();
     expect(screen.getByText("0-1")).toBeInTheDocument();
   });
@@ -65,6 +67,22 @@ describe("PlayoffList", () => {
     render(<MemoryRouter><PlayoffList {...props} onAnnounce={onAnnounce} /></MemoryRouter>);
     fireEvent.click(screen.getByRole("button", { name: /Match 2/ }));
     expect(onAnnounce).toHaveBeenCalledWith({ value: 3 });
+  });
+
+  it("draws the bracket in rounds, with the names", () => {
+    const bracket = bracketOf(props.rows);
+    expect(bracket.rounds).toEqual([1, 2]);
+    expect(bracket.cells.map(({ lane, round, rows }) => [lane, round, rows.length])).toEqual([["upper", 1, 2], ["final", 2, 1]]);
+    const onAnnounce = vi.fn();
+    render(<MemoryRouter><PlayoffBracket {...props} bracket={bracket} onAnnounce={onAnnounce} /></MemoryRouter>);
+    expect(screen.getAllByText("Tens")).toHaveLength(3);
+    fireEvent.click(screen.getByRole("button", { name: /Match 2/ }));
+    expect(onAnnounce).toHaveBeenCalledWith({ value: 3 });
+  });
+
+  it("has no bracket for a format without rounds", () => {
+    expect(bracketOf([{ match: { description: "Finals 1" } }])).toBeNull();
+    expect(bracketOf([])).toBeNull();
   });
 
   it("names rounds that do not follow the FTC wording", () => {
@@ -87,8 +105,9 @@ describe("PhoneStats", () => {
       ["Highest score", "No penalties in match"],
       ["Offsetting penalties"],
     ]);
-    render(<PhoneStats sections={[{ title: "This event", highscores, eventName: () => "" }]} formatTeams={String} />);
+    render(<PhoneStats sections={[{ title: "This event", highscores, eventName: () => "" }]} nameOf={(number) => (String(number) === "5026" ? "Fives" : "")} remapNumberToString={String} />);
     expect(screen.getAllByText("107")).toHaveLength(1);
+    expect(screen.getAllByText("Fives")).toHaveLength(2);
     expect(screen.queryByText("Playoffs")).not.toBeInTheDocument();
   });
 
@@ -144,9 +163,9 @@ describe("HighScoreCard", () => {
   });
 
   it("shows the teams in their color, and nothing without records", () => {
-    const props = { formatTeams: (teams) => teams, eventName: () => "Hillcrest" };
+    const props = { nameOf: (number) => (String(number) === "1" ? "Ones" : ""), remapNumberToString: String, eventName: () => "Hillcrest" };
     const { container, rerender } = render(<HighScoreCard {...props} sections={[{ label: "Region", overall: record(91, "Final  Match 1", "Blue") }]} />);
-    expect(container.querySelector(".m-record-teams--blue")).toHaveTextContent("1 2");
+    expect(container.querySelector(".m-names--blue")).toHaveTextContent(/1\s*Ones\s*2/);
     expect(screen.getByText("Final Match 1, Hillcrest")).toBeInTheDocument();
     rerender(<HighScoreCard {...props} sections={[]} />);
     expect(container).toBeEmptyDOMElement();

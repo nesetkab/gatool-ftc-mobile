@@ -9,12 +9,15 @@ import useWindowDimensions from "hooks/UseWindowDimensions";
 import { useSettings } from "../contexts/SettingsContext";
 import { orderByTeamNumber } from "../utils/teamNumberSort";
 import { formatTeamNumber } from "../utils/teamNumberDisplay";
+import useIsPhone from "../hooks/useIsPhone";
+import { teamField } from "../utils/teamFacts";
 
 const ALLIANCE_DECLINED_TITLE =
     "Not eligible to be selected (previously declined an alliance offer).";
 const ALLIANCE_REMOVED_TITLE = "Removed from playoff participation.";
 
 function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, allianceCount, communityUpdates, allianceSelectionArrays, setAllianceSelectionArrays, handleReset, teamFilter, setTeamFilter, ftcMode, firstGlobalMode, remapNumberToString, useFourTeamAlliances, setResetAllianceSelection, isResetModalOpen = false }) {
+    const isPhone = useIsPhone();
     const OriginalAndSustaining = _.cloneDeep(originalAndSustaining);
     const AllianceSelectionBaseRounds = _.cloneDeep(allianceSelectionBaseRounds);
 
@@ -577,6 +580,8 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
 
     const currentRound = asArrays?.allianceSelectionOrder?.[asArrays.nextChoice]?.round || -1;
 
+    const phoneName = (team) => isPhone && <small className="m-name">{teamField(team, "nameShort")}</small>;
+
     const availCell = (team) => {
         const currentRound = asArrays?.allianceSelectionOrder?.[asArrays.nextChoice]?.round || -1;
         const declined = asArrays?.declined.includes(team?.teamNumber);
@@ -604,17 +609,17 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
         return (
             <>
                 {(asArrays?.nextChoice < asArrays.allianceSelectionOrder?.length && !isUnavailableCaptain && !skipped && !removed) &&
-                    teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.toUpperCase())) && <div key={"availableButton" + team?.teamNumber} className={declined ? "availableTeam allianceDecline" : skipped ? "availableTeam allianceTeam allianceSkip" : "availableTeam allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b></div>}
+                    teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.toUpperCase())) && <div key={"availableButton" + team?.teamNumber} className={declined ? "availableTeam allianceDecline" : skipped ? "availableTeam allianceTeam allianceSkip" : "availableTeam allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
 
                 {(asArrays?.nextChoice >= asArrays.allianceSelectionOrder?.length || isUnavailableCaptain || skipped || removed) &&
-                    teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.toUpperCase())) && <div key={"availableButtonDisabled" + team?.teamNumber} className={declined ? "availableTeam allianceDecline" : removed ? "availableTeam allianceTeam allianceRemovedTeam" : skipped ? "availableTeam allianceTeam allianceSkip" : "availableTeam allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b></div>}
+                    teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.toUpperCase())) && <div key={"availableButtonDisabled" + team?.teamNumber} className={declined ? "availableTeam allianceDecline" : removed ? "availableTeam allianceTeam allianceRemovedTeam" : skipped ? "availableTeam allianceTeam allianceSkip" : "availableTeam allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
             </>
         )
     }
     
     return (
         <>
-            <Container fluid className="gatool-alliance-selection">
+            <Container fluid className={isPhone ? "m-select" : "gatool-alliance-selection"}>
                 {selectedEvent && rankings?.ranks?.length > 0 && teamList?.teams?.length > 0 && allianceCount && allianceCount?.count === -1 && <Alert style={{ fontSize: "24px" }}>Please set an alliance count on the Setup Screen.</Alert>}
                 {selectedEvent && rankings?.ranks?.length > 0 && teamList?.teams?.length > 0 && allianceCount && allianceCount?.count > 0 &&
                     <>
@@ -628,9 +633,9 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                     <InputGroup.Text id="resetFilter" onClick={resetFilter}><XSquare /></InputGroup.Text>
                                     {(asArrays?.availableTeams?.filter((team) => teamIdentifiers(team).includes(teamFilter.toUpperCase())).length === 1) && <Button variant="primary" type="submit">Select this team</Button>}
                                     <span>    </span>
-                                    {(asArrays?.undo?.length > 0) && <Button id="undoButton" size="sm" onClick={handleUndo} active >Undo Previous Choice</Button>}
-                                    {(asArrays?.undo?.length === 0) && <Button size="sm" onClick={handleUndo} disabled >Undo Previous Choice</Button>}
-                                    <span>    </span><Button size="sm" variant="success" onClick={() => setResetAllianceSelection(true)} active>Refresh Rankings</Button><span>    </span><Button size="sm" variant="warning" onClick={handleReset} active>Restart Alliance Selection</Button>
+                                    {(asArrays?.undo?.length > 0) && <Button id="undoButton" size="sm" onClick={handleUndo} active >{isPhone ? "Undo" : "Undo Previous Choice"}</Button>}
+                                    {(asArrays?.undo?.length === 0) && <Button size="sm" onClick={handleUndo} disabled >{isPhone ? "Undo" : "Undo Previous Choice"}</Button>}
+                                    <span>    </span><Button size="sm" variant="success" onClick={() => setResetAllianceSelection(true)} active>{isPhone ? "Refresh" : "Refresh Rankings"}</Button><span>    </span><Button size="sm" variant="warning" onClick={handleReset} active>{isPhone ? "Restart" : "Restart Alliance Selection"}</Button>
                                 </InputGroup>
                             </Form>
                         </Row>
@@ -680,9 +685,9 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                         return (
                                                             <React.Fragment key={`backupTeam${team.teamNumber}`}>
                                                                 {(asArrays?.nextChoice < asArrays.allianceSelectionOrder?.length && !removed) &&
-                                                                <div className={declined ? "allianceDecline allianceTeam" : "allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b></div>}
+                                                                <div className={declined ? "allianceDecline allianceTeam" : "allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                                 {(asArrays?.nextChoice >= asArrays.allianceSelectionOrder?.length || removed) &&
-                                                                    <div className={declined ? "allianceDecline allianceTeam" : removed ? "allianceTeam allianceRemovedTeam" : "allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b></div>}
+                                                                    <div className={declined ? "allianceDecline allianceTeam" : removed ? "allianceTeam allianceRemovedTeam" : "allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                             </React.Fragment>
                                                         )
                                                     })}
@@ -705,7 +710,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                             return (
                                                                 <React.Fragment key={`skippedTeam${team.teamNumber}`}>
                                                                     {(asArrays?.nextChoice < asArrays.allianceSelectionOrder?.length) &&
-                                                                    <div className={declined ? "allianceDecline allianceTeam allianceSkip allianceTeamChoice" : "allianceTeam allianceSkip allianceTeamChoice"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b></div>}
+                                                                    <div className={declined ? "allianceDecline allianceTeam allianceSkip allianceTeamChoice" : "allianceTeam allianceSkip allianceTeamChoice"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                                 </React.Fragment>
                                                             )
                                                         })}
@@ -763,7 +768,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                                                                 className={captain?.declined ? "captainDecline allianceTeamChoice" : captain?.skipped ? "allianceTeam allianceSkip allianceTeamChoice" : round1?.teamNumber ? "allianceTeam allianceTeamChosen" : "allianceTeam allianceTeamChoice"}
                                                                                                 title={captain?.declined ? ALLIANCE_DECLINED_TITLE : undefined}
                                                                                                 onClick={() => handleShow(captain, captain.mode)}>
-                                                                                                {captain?.teamNumber ? <b>{formatTeamNumber(captain?.teamNumber, remapNumberToString)}</b> : <div>TBD</div>}
+                                                                                                {captain?.teamNumber ? <><b>{formatTeamNumber(captain?.teamNumber, remapNumberToString)}</b>{phoneName(captain)}</> : <div>TBD</div>}
                                                                                             </div>
                                                                                         </Col>
                                                                                     </Row>}
@@ -776,7 +781,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                                                             <div key={`${allianceName}captainunavailable`}
                                                                                                 className={captain?.declined ? "captainDecline allianceTeamChoice" : captain?.skipped ? "allianceTeam allianceSkip allianceTeamChoice" : round1?.teamNumber ? "allianceTeam allianceTeamChosen" : "allianceTeam allianceTeamChoice"}
                                                                                                 title={captain?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>
-                                                                                                {captain?.teamNumber ? <b>{formatTeamNumber(captain?.teamNumber, remapNumberToString)}</b> : <div>TBD</div>}
+                                                                                                {captain?.teamNumber ? <><b>{formatTeamNumber(captain?.teamNumber, remapNumberToString)}</b>{phoneName(captain)}</> : <div>TBD</div>}
                                                                                             </div>
                                                                                         </Col>
                                                                                     </Row>}
@@ -786,7 +791,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                                                         <div><b>1<sup>st</sup> pick</b></div>
                                                                                         <div key={`${allianceName}round1`}
                                                                                             className={round1?.declined ? "allianceDecline allianceTeamChoice" : round1?.teamNumber ? "allianceTeam allianceTeamChosen" : "allianceTeam allianceTeamChoice"}
-                                                                                            title={round1?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round1?.teamNumber ? <b>{formatTeamNumber(round1?.teamNumber, remapNumberToString)}</b> : <b>TBD</b>}
+                                                                                            title={round1?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round1?.teamNumber ? <><b>{formatTeamNumber(round1?.teamNumber, remapNumberToString)}</b>{phoneName(round1)}</> : <b>TBD</b>}
                                                                                         </div>
                                                                                     </Col>
 
@@ -795,7 +800,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                                                             <div><b>2<sup>nd</sup> pick</b></div>
                                                                                             <div key={`${allianceName}round2`}
                                                                                                 className={round2?.declined ? "allianceDecline allianceTeamChoice" : round2?.teamNumber ? "allianceTeam allianceTeamChosen" : "allianceTeam allianceTeamChoice"}
-                                                                                                title={round2?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round2?.teamNumber ? <b>{formatTeamNumber(round2?.teamNumber, remapNumberToString)}</b> : <b>TBD</b>}
+                                                                                                title={round2?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round2?.teamNumber ? <><b>{formatTeamNumber(round2?.teamNumber, remapNumberToString)}</b>{phoneName(round2)}</> : <b>TBD</b>}
                                                                                             </div>
                                                                                         </Col>}
 
@@ -805,7 +810,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                                                             <div><b>3<sup>rd</sup> pick</b></div>
                                                                                             <div key={`${allianceName}round3`}
                                                                                                 className={round3?.declined ? "allianceDecline allianceTeamChoice" : round3?.teamNumber ? "allianceTeam allianceTeamChosen" : "allianceTeam allianceTeamChoice"}
-                                                                                                title={round3?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round3?.teamNumber ? <b>{formatTeamNumber(round3?.teamNumber, remapNumberToString)}</b> : <b>TBD</b>}
+                                                                                                title={round3?.declined ? ALLIANCE_DECLINED_TITLE : undefined}>{round3?.teamNumber ? <><b>{formatTeamNumber(round3?.teamNumber, remapNumberToString)}</b>{phoneName(round3)}</> : <b>TBD</b>}
                                                                                             </div>
                                                                                         </Col>}
                                                                                 </Row>
@@ -839,9 +844,9 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                         return (
                                                             <React.Fragment key={`backupTeam${team.teamNumber}`}>
                                                                 {(asArrays?.nextChoice < asArrays.allianceSelectionOrder?.length && !removed) &&
-                                                                <div className={declined ? "allianceDecline allianceTeam" : "allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b></div>}
+                                                                <div className={declined ? "allianceDecline allianceTeam" : "allianceTeam"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined} onClick={() => handleShow(team, declined ? "declined" : "show")}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                                 {(asArrays?.nextChoice >= asArrays.allianceSelectionOrder?.length || removed) &&
-                                                                    <div className={declined ? "allianceDecline allianceTeam" : removed ? "allianceTeam allianceRemovedTeam" : "allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b></div>}
+                                                                    <div className={declined ? "allianceDecline allianceTeam" : removed ? "allianceTeam allianceRemovedTeam" : "allianceTeam"} title={removed ? ALLIANCE_REMOVED_TITLE : declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                             </React.Fragment>
                                                         )
                                                     })}
@@ -864,7 +869,7 @@ function AllianceSelection({ selectedYear, selectedEvent, rankings, teamList, al
                                                             return (
                                                                 <React.Fragment key={`skippedTeam${team.teamNumber}`}>
                                                                     {(asArrays?.nextChoice < asArrays.allianceSelectionOrder?.length) &&
-                                                                    <div className={declined ? "allianceDecline allianceTeam allianceSkip allianceTeamChoice" : "allianceTeam allianceSkip allianceTeamChoice"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b></div>}
+                                                                    <div className={declined ? "allianceDecline allianceTeam allianceSkip allianceTeamChoice" : "allianceTeam allianceSkip allianceTeamChoice"} title={declined ? ALLIANCE_DECLINED_TITLE : undefined}><b>{displayTeamNumber}</b>{phoneName(team)}</div>}
                                                                 </React.Fragment>
                                                             )
                                                         })}

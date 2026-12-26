@@ -27,7 +27,7 @@ export function groupRecords(highscores, prefix, suffix) {
 }
 
 /** High scores on a phone: one row for each match that holds a record. */
-export default function PhoneStats({ sections, formatTeams }) {
+export default function PhoneStats({ sections, nameOf, remapNumberToString }) {
   return (
     <div className="m-list m-page m-stats-page">
       {sections.map(({ title, highscores, prefix = "", eventName, actions }) => (
@@ -46,7 +46,8 @@ export default function PhoneStats({ sections, formatTeams }) {
                     score={record.score}
                     title={labels[0]}
                     record={record}
-                    teams={formatTeams(record.allianceMembers)}
+                    nameOf={nameOf}
+                    remapNumberToString={remapNumberToString}
                     eventName={eventName(record.eventName)}
                   />
                 ))}

@@ -1,8 +1,5 @@
-import { useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { Megaphone } from "react-bootstrap-icons";
-import { buildScheduleRows } from "../../utils/scheduleRows";
-import { teamField } from "../../utils/teamFacts";
 import { formatTeamNumber } from "../../utils/teamNumberDisplay";
 
 /** "Upper Bracket  Round 1 Match 3 Tiebreaker" becomes "Upper bracket, round 1". */
@@ -38,7 +35,7 @@ function recordOf(alliance, rows) {
   return `${won}-${lost}`;
 }
 
-function AllianceLine({ color, row, alliances, remapNumberToString }) {
+export function AllianceLine({ color, row, alliances, nameOf, remapNumberToString }) {
   const teams = row[color];
   const lookup = teams.map((team) => alliances?.Lookup?.[`${remapNumberToString(team)}`]).find(Boolean);
   const score = color === "red" ? row.match.scoreRedFinal : row.match.scoreBlueFinal;
@@ -48,7 +45,10 @@ function AllianceLine({ color, row, alliances, remapNumberToString }) {
         <b className="m-line-alliance">{lookup ? `A${shortName(lookup.alliance)}` : ""}</b>
         {teams.length === 0 && "TBD"}
         {teams.map((team) => (
-          <span key={team}>{formatTeamNumber(team, remapNumberToString)}</span>
+          <span key={team}>
+            {formatTeamNumber(team, remapNumberToString)}
+            <small>{nameOf(team)}</small>
+          </span>
         ))}
       </span>
       {row.played && <span className="m-line-score">{score}</span>}
@@ -57,14 +57,8 @@ function AllianceLine({ color, row, alliances, remapNumberToString }) {
 }
 
 /** The bracket as a list. The drawing needs 900px, which no phone has. */
-export default function PlayoffList({ schedules, alliances, teams, onAnnounce, remapNumberToString }) {
+export default function PlayoffList({ rows, alliances, nameOf, onAnnounce, remapNumberToString }) {
   const navigate = useNavigate();
-  const rows = useMemo(
-    () => buildScheduleRows(schedules).filter((row) => row.section === "Playoffs"),
-    [schedules]
-  );
-  const nameOf = (number) =>
-    teamField(teams.find((team) => String(team.teamNumber) === String(number)) ?? {}, "nameShort");
 
   return (
     <div className="m-list">
@@ -79,8 +73,8 @@ export default function PlayoffList({ schedules, alliances, teams, onAnnounce, r
               <div className="m-match-main">
                 <span className="m-line-when m-line-when--code"><b>{row.code}</b></span>
                 <span className="m-line-sides">
-                  <AllianceLine color="red" row={row} alliances={alliances} remapNumberToString={remapNumberToString} />
-                  <AllianceLine color="blue" row={row} alliances={alliances} remapNumberToString={remapNumberToString} />
+                  <AllianceLine color="red" row={row} alliances={alliances} nameOf={nameOf} remapNumberToString={remapNumberToString} />
+                  <AllianceLine color="blue" row={row} alliances={alliances} nameOf={nameOf} remapNumberToString={remapNumberToString} />
                 </span>
               </div>
               {row.value != null && (

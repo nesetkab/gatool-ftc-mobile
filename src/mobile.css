@@ -878,6 +878,7 @@
 
 .m-line-sides {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   flex: 1;
   min-width: 0;
   gap: 3px;
@@ -886,6 +887,7 @@
 .m-line {
   display: flex;
   justify-content: space-between;
+  gap: 8px;
   border-radius: var(--m-r-small);
   font-variant-numeric: tabular-nums;
   padding: 3px 10px;
@@ -897,15 +899,22 @@
 .m-line--red.m-line--won { background: var(--m-red); }
 .m-line--blue.m-line--won { background: var(--m-blue); }
 
-.m-line-teams { display: flex; align-items: center; gap: 14px; }
-.m-line-teams > span { min-width: 3.1rem; }
-.m-line-score { white-space: nowrap; }
-
-.m-line-bonus {
-  margin-right: 10px;
-  font-size: 0.8125rem;
+.m-line-teams { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; }
+.m-line-teams > span { flex: 1; min-width: 0; line-height: 1.15; }
+/* The trim below cuts to the baseline. The padding keeps the tail of a y in view. */
+.m-line-teams small {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: -0.22em;
+  padding-bottom: 0.22em;
+  font-size: 0.6875rem;
   font-weight: 400;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
+.m-line-score { display: flex; flex-direction: column; align-items: flex-end; margin-block: -4px; line-height: 1.05; white-space: nowrap; }
+.m-line-bonus { order: 1; font-size: 0.6875rem; font-weight: 400; }
 
 .m-line-hit { text-decoration: underline; text-decoration-thickness: 2px; }
 
@@ -1104,7 +1113,7 @@
 
 .m-line-when--code { flex-basis: 44px; }
 .m-line-when--code b { font-size: 1rem; }
-.m-line-alliance { min-width: 1.6rem; }
+.m-line-alliance { flex: none; min-width: 1.5rem; }
 
 .m-seed {
   display: flex;
@@ -1223,21 +1232,72 @@ summary.m-foul::-webkit-details-marker { display: none; }
   font-size: 1rem;
 }
 
-/* Three columns, or 22 teams take four screens to scroll. */
-.is-phone .allianceContainer .col:has(> .availableTeam) {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+/* ---------- alliance selection ---------- */
+
+/* White on orange is hard to read. */
+body:has(.is-phone) .modal #removeButton { color: #241a00 !important; }
+
+.m-select-help { display: grid; gap: 8px; margin: var(--m-edge); text-align: left; }
+.m-select-help p { margin: 0; }
+.m-select-switch { display: flex; align-items: center; justify-content: space-between; min-height: 44px; }
+
+.m-select { padding: 0 var(--m-edge) 24px; }
+.m-select .row { margin: 0; }
+.m-select .row > * { padding: 0; }
+.m-select .row > br { display: none; }
+.m-select .container-fluid,
+.m-select [class*="col"] { padding: 0; }
+
+.m-select .input-group { display: flex; gap: var(--m-gap); margin: 0; }
+.m-select .input-group > span:not([id]) { display: none; }
+.m-select .input-group > .form-control,
+.m-select .input-group > .btn,
+.m-select #resetFilter { min-height: 44px; margin: 0 !important; border: 0; border-radius: var(--m-r-control) !important; }
+.m-select .input-group > .form-control { flex: 1 0 60%; }
+.m-select #resetFilter { justify-content: center; width: 44px; padding: 0; background: var(--m-fill); }
+.m-select .input-group > .btn { flex: 1 0 28%; padding: 6px 8px; background: var(--m-fill); color: inherit; font-size: 0.875rem; font-weight: 600; line-height: 1.2; }
+.m-select .input-group > .btn[type="submit"] { flex-basis: 100%; background: #14713a; color: #ffffff; }
+
+.m-select .allianceContainer,
+.m-select .alliancesTeamsTable { background: none; }
+.m-select .allianceContainer { margin: 16px 0 20px; }
+.m-select .allianceContainer strong,
+.m-select .alliancesTeamsTableHeader { padding: 0 4px; font-size: 1.0625rem; font-weight: 700; text-align: left; }
+.m-select .allianceContainer > .row:first-child { text-align: left; }
+.m-select .alliance-selection-legend { padding: 0 4px; }
+[data-bs-theme="dark"] .m-select .alliance-selection-legend-decline { color: #ff8a90; }
+[data-bs-theme="dark"] .m-select .alliance-selection-legend-removed { color: #ffa45c; }
+
+/* One list in number order, two across. The columns would put the order top to bottom. */
+.m-select .allianceContainer .col:has(> .availableTeam) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--m-gap); }
+
+.m-select .allianceTeam,
+.m-select .allianceDecline,
+.m-select .captainDecline {
+  min-width: 0;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--m-r-control);
+  background: var(--m-surface);
+  color: inherit;
+  font-size: 1.0625rem;
 }
 
-.is-phone .allianceContainer .availableTeam {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: auto;
-  min-height: 44px;
-  margin: 0;
-}
+.m-select .availableTeam { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 60px; }
+.m-select .allianceDecline,
+.m-select .captainDecline { background: var(--m-red); color: #ffffff; }
+.m-select .allianceSkip { background: #ffd34d; color: #241a00; }
+
+.m-select #allianceTeamsDisplay > .row { gap: var(--m-gap); margin-top: var(--m-gap); }
+.m-select #allianceTeamsDisplay > .row > [class*="col"] { flex: 1 1 0; width: auto; min-width: 0; border: 0; border-radius: var(--m-r); background: var(--m-surface); }
+.m-select .alliance { padding: 10px 8px 8px; border: 0; border-radius: inherit; }
+.m-select .alliance.dropzone { box-shadow: inset 0 0 0 2px var(--m-accent); }
+.m-select .alliancedrop { margin: 6px 0 0; padding: 6px 4px 8px; border: 0 !important; border-radius: var(--m-r-control); background: var(--m-fill) !important; word-break: normal; }
+.m-select .alliancedrop > div:first-child > b { color: var(--m-quiet); font-size: 0.8125rem; font-weight: 600; }
+.m-select .alliancedrop > div:last-child { padding: 0 4px; border-radius: var(--m-r-small); }
+.m-select .alliancedrop > .allianceTeam { background: none; }
+.m-select .nextAllianceChoice { box-shadow: inset 0 0 0 2px var(--m-accent); }
 
 /* "Cheat sheet" has to stay on one line in a fifth of a 320px screen. */
 .m-tab { white-space: nowrap; }
@@ -1422,19 +1482,67 @@ html:has(.is-phone) body { background: var(--m-chrome); }
 .m-next { font-size: 1.125rem; font-weight: 600; line-height: 1.5; text-align: center; }
 .m-next:empty { display: none; }
 
-.m-record-teams {
-  justify-self: start;
-  margin: 5px 0 4px;
-  padding: 2px 9px;
+.m-names { display: grid; gap: 4px; min-width: 0; }
+.m-names-team { display: flex; align-items: center; gap: 8px; min-width: 0; line-height: 1.2; }
+.m-names-team > span { min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+.m-names-team > b {
+  flex: none;
+  min-width: 3.6em;
+  padding: 3px 7px;
   border-radius: var(--m-r-small);
   color: #ffffff;
+  font-size: 0.9375rem;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  word-spacing: 0.35em;
+  text-align: center;
 }
 
-.m-record-teams--red { background: var(--m-red); }
-.m-record-teams--blue { background: var(--m-blue); }
+.m-names--red b { background: var(--m-red); }
+.m-names--blue b { background: var(--m-blue); }
+.m-record .m-names { margin: 6px 0 5px; }
+
+/* The same halves as the score above it. */
+.m-breakdown-teams { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 8px 4px 0; }
+.m-breakdown-teams .m-names { align-content: start; gap: 8px; }
+.m-breakdown-teams .m-names-team { flex-direction: column; gap: 4px; text-align: center; }
+
+.m-name {
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* ---------- bracket ---------- */
+
+.m-bracket { margin: 0 calc(-1 * var(--m-edge)) 24px; overflow-x: auto; overscroll-behavior-x: contain; }
+
+.m-bracket-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--rounds), 256px);
+  gap: var(--m-gap);
+  width: max-content;
+  padding: 0 var(--m-edge);
+  text-align: left;
+}
+
+.m-bracket-grid > h2 { grid-row: 1; margin: 0; padding: 6px 4px 0; font-size: 0.9375rem; font-weight: 700; }
+.m-bracket-lane { grid-column: 1 / -1; margin: 6px 0 0; color: var(--m-quiet); font-size: 0.875rem; font-weight: 600; }
+.m-bracket-lane > span { position: sticky; left: 16px; margin-left: 4px; }
+.m-bracket-lane--upper { grid-row: 2; }
+.m-bracket-lane--lower { grid-row: 4; }
+.m-bracket-cell { display: flex; flex-direction: column; justify-content: space-around; gap: var(--m-gap); }
+.m-bracket-cell--upper { grid-row: 3; }
+.m-bracket-cell--lower { grid-row: 5; }
+.m-bracket-cell--final { grid-row: 3 / 6; justify-content: center; }
+.m-bracket-match { display: grid; grid-template-columns: minmax(0, 1fr); gap: 3px; padding: 4px 8px 8px; border-radius: var(--m-r); background: var(--m-surface); }
+.m-bracket-head { display: flex; align-items: center; justify-content: space-between; min-height: 40px; padding-left: 4px; }
+.m-bracket-head button { width: 44px; height: 40px; margin-right: -8px; border: 0; background: none; color: var(--m-accent); }
+
+.foulRecipientChoices small { display: block; font-size: 0.8125rem; font-weight: 600; line-height: 1.2; }
 
 .m-actions {
   display: grid;

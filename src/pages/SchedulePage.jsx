@@ -15,6 +15,7 @@ import { formatTeamNumber } from "../utils/teamNumberDisplay";
 import Switch from "react-switch";
 import { useMemo, useState } from "react";
 import MatchList from "components/mobile/MatchList";
+import useTeamNames from "../hooks/useTeamNames";
 import useIsPhone from "../hooks/useIsPhone";
 import { isFtcLayout } from "../utils/programConstants";
 import { playoffOverrideMenu, playoffOverrideMenuFTC } from "data/appConfig";
@@ -59,6 +60,7 @@ function SchedulePage({
   const [scoresMatch, setScoresMatch] = useState(null);
 
   const phoneList = useIsPhone() && isFtcLayout(ftcMode);
+  const nameOf = useTeamNames();
   const phoneSchedules = useMemo(
     () => ({ practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode }),
     [practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode]
@@ -882,6 +884,7 @@ function SchedulePage({
                 schedules={phoneSchedules}
                 onOpenScores={handleOpenScores}
                 onAnnounce={setMatchFromMenu}
+                nameOf={nameOf}
                 remapNumberToString={remapNumberToString}
               />
             ) : (

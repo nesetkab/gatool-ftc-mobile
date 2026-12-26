@@ -1,6 +1,8 @@
 import { Alert, Container, Row, Col } from "react-bootstrap";
 import StatsMatch from "../components/StatsMatch";
 import PhoneStats from "../components/mobile/PhoneStats";
+import { eventCodesOf } from "../components/mobile/HighScoreCard";
+import useTeamNames from "../hooks/useTeamNames";
 import useIsPhone from "../hooks/useIsPhone";
 import _ from "lodash";
 import { useState } from "react";
@@ -19,6 +21,7 @@ function StatsPage({
 }) {
   const { selectedEvent, eventLabel, selectedYear, ftcMode, remapNumberToString } = useEventData();
   const isPhone = useIsPhone();
+  const nameOf = useTeamNames(isPhone ? eventCodesOf(worldStats, ftcRegionHighScores, ftcLeagueHighScores, frcDistrictHighScores) : []);
   const firstGlobalMode = isFirstGlobalMode(ftcMode);
   const eventHighScores = !firstGlobalMode ||
     String(suppliedEventHighScores?.year) === String(selectedYear?.value)
@@ -75,14 +78,8 @@ function StatsPage({
       const shown = eventNamesCY?.[name] ?? name;
       return shown === eventLabel ? "" : shown;
     };
-    const formatTeams = (raw) =>
-      String(raw ?? "")
-        .split(/[\s,]+/)
-        .filter(Boolean)
-        .map((team) => (firstGlobalMode ? remapNumberToString(Number(team)) : team))
-        .join(" ");
     return (
-      <PhoneStats sections={sections.map((section) => ({ ...section, eventName }))} formatTeams={formatTeams} />
+      <PhoneStats sections={sections.map((section) => ({ ...section, eventName }))} nameOf={nameOf} remapNumberToString={remapNumberToString} />
     );
   }
 

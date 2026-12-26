@@ -1,6 +1,12 @@
-/** One record: the score, whose it is, the teams in their color, and where it was. */
-export function RecordRow({ score, title, note, record, teams, eventName }) {
-  const color = record.alliance?.toLowerCase();
+import TeamNames from "./TeamNames";
+
+/** The events that hold these records, to look up who the teams are. */
+export const eventCodesOf = (...tables) =>
+  tables.flatMap((table) => Object.values(table?.highscores ?? {}).map((record) => record?.eventCode)).filter(Boolean);
+
+/** One record: the score, whose it is, the teams with their names, and where it was. */
+export function RecordRow({ score, title, note, record, nameOf, remapNumberToString, eventName }) {
+  const teams = String(record.allianceMembers ?? "").split(/[\s,]+/).filter(Boolean).map(Number);
   return (
     <div className="m-record">
       <span className="m-record-score">{score}</span>
@@ -9,10 +15,12 @@ export function RecordRow({ score, title, note, record, teams, eventName }) {
           <b>{title}</b>
           {note && <span className="m-quiet"> {note}</span>}
         </span>
-        <span className={`m-record-teams${color ? ` m-record-teams--${color}` : ""}`}>
-          {color && <span className="visually-hidden">{record.alliance} alliance </span>}
-          {teams}
-        </span>
+        <TeamNames
+          teams={teams}
+          color={record.alliance?.toLowerCase()}
+          nameOf={nameOf}
+          remapNumberToString={remapNumberToString}
+        />
         <span className="m-quiet">
           {[record.matchName?.replace(/\s+/g, " "), eventName].filter(Boolean).join(", ")}
         </span>
@@ -43,7 +51,7 @@ export function linesOf({ label, ...records }) {
 }
 
 /** Every record worth a mention on Announce, from this event up to the world. */
-export default function HighScoreCard({ sections, formatTeams, eventName }) {
+export default function HighScoreCard({ sections, nameOf, remapNumberToString, eventName }) {
   const lines = sections.flatMap(linesOf);
   if (lines.length === 0) return null;
   return (
@@ -56,7 +64,8 @@ export default function HighScoreCard({ sections, formatTeams, eventName }) {
           title={title}
           note={note}
           record={record}
-          teams={formatTeams(record.allianceMembers)}
+          nameOf={nameOf}
+          remapNumberToString={remapNumberToString}
           eventName={eventName(record.eventName)}
         />
       ))}

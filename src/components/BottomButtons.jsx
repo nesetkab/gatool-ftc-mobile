@@ -5,6 +5,7 @@ import HighScoresSummary from "./HighScoresSummary";
 import { CaretLeftFill, CaretRightFill } from "react-bootstrap-icons";
 import PlayoffDetails from "../components/PlayoffDetails";
 import useIsPhone from "../hooks/useIsPhone";
+import useTeamNames from "../hooks/useTeamNames";
 import { useSettings } from "../contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
 import { getPlayByPlayDisplayOrder } from "../utils/playByPlayDisplayOrder";
@@ -33,6 +34,7 @@ function BottomButtons({
   const { showWorldAndStatsOnAnnouncePlayByPlay, highScoreMode, nonStandardPlayoffs, swapScreen } = useSettings();
   const { firstGlobalMode, remapNumberToString, offlinePlayoffSchedule } = useEventData();
   const isPhone = useIsPhone();
+  const nameOf = useTeamNames();
   const showWorld = showWorldAndStatsOnAnnouncePlayByPlay !== false;
   function formatAllianceMembers(raw) {
     if (!firstGlobalMode || !raw) return raw;
@@ -158,6 +160,7 @@ function BottomButtons({
             key={`${selectedEvent?.value?.code}-${currentMatch}-${matchDetails?.tournamentLevel}-${ftcMode?.value}`}
             currentYear={selectedEvent?.year}
             ftcMode={ftcMode}
+            nameOf={isPhone ? nameOf : undefined}
             matchDetails={matchDetails}
             displayOrder={getPlayByPlayDisplayOrder(ftcMode, swapScreen)}
             remapNumberToString={remapNumberToString}

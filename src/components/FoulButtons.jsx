@@ -26,7 +26,7 @@ function violationText(node) {
 
 function FoulDialogBody({
   step, card, foul, foulData, inPlayoffs, recipients, announcements, matchDetails, displayOrder,
-  remapNumberToString, setCard, setStep, setFoul, setRecipient,
+  remapNumberToString, nameOf, setCard, setStep, setFoul, setRecipient,
 }) {
   const isPhone = useIsPhone();
   if (step === "card" || step === "yellowCard") {
@@ -97,6 +97,7 @@ function FoulDialogBody({
         matchDetails={matchDetails}
         displayOrder={displayOrder}
         remapNumberToString={remapNumberToString}
+        nameOf={nameOf}
         recipients={recipients}
         onSelect={(value) => setRecipient((selected) => selected.includes(value)
           ? selected.filter((item) => item !== value) : [...selected, value])}
@@ -105,11 +106,15 @@ function FoulDialogBody({
   }
 
   if (step === "detail") {
+    const withName = (recipient) => {
+      const team = matchDetails?.teams?.find((entry) => remapNumberToString(entry.teamNumber) === recipient);
+      return `${recipient} ${nameOf(team?.teamNumber)}`.trim();
+    };
     return (
       <div className="foulAnnouncementBody text-center">
         <p><i>Announce match score results first. Then read this script to the audience TWICE.</i></p>
         {[...announcements, { recipients, card, foul }].map((entry, index) => (
-          <p key={index}><b>{getAnnouncement(inPlayoffs, entry.recipients, entry.card, entry.foul)}</b></p>
+          <p key={index}><b>{getAnnouncement(inPlayoffs, inPlayoffs ? entry.recipients : entry.recipients.map(withName), entry.card, entry.foul)}</b></p>
         ))}
       </div>
     );
@@ -123,7 +128,7 @@ function FoulDialogBody({
   );
 }
 
-function FoulRecipientChoices({ inPlayoffs, matchDetails, displayOrder, remapNumberToString, onSelect, recipients }) {
+function FoulRecipientChoices({ inPlayoffs, matchDetails, displayOrder, remapNumberToString, nameOf, onSelect, recipients }) {
   const allianceOrder = displayOrder[0]?.startsWith("Red")
     ? ["Red", "Blue"] : ["Blue", "Red"];
   return (
@@ -152,7 +157,10 @@ function FoulRecipientChoices({ inPlayoffs, matchDetails, displayOrder, remapNum
                   active={recipients.includes(remapNumberToString(team.teamNumber))}
                   aria-pressed={recipients.includes(remapNumberToString(team.teamNumber))}
                   onClick={() => onSelect(remapNumberToString(team.teamNumber))}
-                >{remapNumberToString(team.teamNumber)}</Button>
+                >
+                  {remapNumberToString(team.teamNumber)}
+                  {nameOf(team.teamNumber) && <small>{nameOf(team.teamNumber)}</small>}
+                </Button>
               ) : null;
             })}
           </div>
@@ -262,6 +270,7 @@ function FoulButtons({
   matchDetails,
   displayOrder = getPlayByPlayDisplayOrder(ftcMode, false),
   remapNumberToString = (number) => number,
+  nameOf = () => "",
   renderAnnouncementActions,
 }) {
   const [showFoul, setShowFoul] = useState(false);
@@ -421,7 +430,7 @@ function FoulButtons({
             announcements={announcements}
             matchDetails={matchDetails}
             displayOrder={displayOrder}
-            remapNumberToString={remapNumberToString}
+            remapNumberToString={remapNumberToString}            nameOf={nameOf}
             setCard={setCard}
             setStep={setStep}
             setFoul={setFoul}

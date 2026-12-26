@@ -15,6 +15,7 @@ import useIsPhone from "../hooks/useIsPhone";
 import { PhoneMatchBar, PhoneMatchHeader } from "./mobile/PhoneMatchControls";
 import MatchTimer from "./mobile/MatchTimer";
 import { isFtcLayout } from "../utils/programConstants";
+import { teamField } from "../utils/teamFacts";
 import {
     hasLocalPlayoffReserveSetOverride,
     syncAllianceLookupRound3Entry,
@@ -768,9 +769,10 @@ function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatc
     );
 
     let eventTeams = teamList?.teams.map((team) => ({
-        label: team.teamNumber,
+        label: `${team.teamNumber} ${teamField(team, "nameShort")}`.trim(),
         value: team.teamNumber,
     }));
+    const teamLabels = _.mapValues(_.keyBy(eventTeams, "value"), "label");
     _.forEach(adHocMatch, (item) => {
         _.remove(eventTeams, { value: item.teamNumber });
     });
@@ -959,6 +961,7 @@ function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatc
                     adHocMatch={adHocMatch}
                     onStationChange={setAdHocMatch}
                     eventTeams={eventTeams}
+                        teamLabels={teamLabels}
                     allianceSelectionArrays={allianceSelectionArrays}
                     alliances={alliances}
                     selectedRedAlliance={adHocRedAlliance}

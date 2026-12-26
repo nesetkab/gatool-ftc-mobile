@@ -11,7 +11,7 @@ const filters = [
   { value: "played", label: "Played" },
 ];
 
-function AllianceLine({ color, teams, score, rankPoints, row, wanted, remapNumberToString }) {
+function AllianceLine({ color, teams, score, rankPoints, row, wanted, nameOf, remapNumberToString }) {
   const bonuses = earnedBonuses(rankPoints);
   return (
     <span
@@ -25,6 +25,7 @@ function AllianceLine({ color, teams, score, rankPoints, row, wanted, remapNumbe
             className={wanted && String(number).startsWith(wanted) ? "m-line-hit" : undefined}
           >
             {formatTeamNumber(number, remapNumberToString)}
+            <small>{nameOf(number)}</small>
           </span>
         ))}
       </span>
@@ -43,7 +44,7 @@ function AllianceLine({ color, teams, score, rankPoints, row, wanted, remapNumbe
   );
 }
 
-export default function MatchList({ schedules, onOpenScores, onAnnounce, remapNumberToString }) {
+export default function MatchList({ schedules, onOpenScores, onAnnounce, nameOf, remapNumberToString }) {
   const [show, setShow] = useState("all");
   const [team, setTeam] = useState("");
   const navigate = useNavigate();
@@ -82,7 +83,7 @@ export default function MatchList({ schedules, onOpenScores, onAnnounce, remapNu
       )}
       {visible.map((row, index) => {
         const { match } = row;
-        const line = { row, wanted: team.trim(), remapNumberToString };
+        const line = { row, wanted: team.trim(), nameOf, remapNumberToString };
         const start = match.actualStartTime || match.startTime;
         const details = (
           <>

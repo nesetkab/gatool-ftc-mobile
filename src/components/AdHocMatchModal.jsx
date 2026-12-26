@@ -90,7 +90,7 @@ function adHocStation(adHocMatch, station, teamNumber, onStationChange, useFourT
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-function AdHocMatchModal({ show, onHide, adHocMatch, onStationChange, eventTeams, allianceSelectionArrays, alliances, selectedRedAlliance, setSelectedRedAlliance, selectedBlueAlliance, setSelectedBlueAlliance }) {
+function AdHocMatchModal({ show, onHide, adHocMatch, onStationChange, eventTeams, teamLabels = {}, allianceSelectionArrays, alliances, selectedRedAlliance, setSelectedRedAlliance, selectedBlueAlliance, setSelectedBlueAlliance }) {
     const { swapScreen, useFourTeamAlliances } = useSettings();
 
     const [redSortItems, setRedSortItems] = useState([]);
@@ -175,7 +175,7 @@ function AdHocMatchModal({ show, onHide, adHocMatch, onStationChange, eventTeams
             .map((a) => {
                 const members = [a.captain?.teamNumber, a.round1?.teamNumber, a.round2?.teamNumber];
                 if (useFourTeamAlliances && a.round3?.teamNumber) members.push(a.round3.teamNumber);
-                return { value: a.number, label: `${a.name}: ${members.join(", ")}` };
+                return { value: a.number, label: `${a.name}: ${members.map((team) => teamLabels[team] ?? team).join(", ")}` };
             }),
     ];
 
@@ -278,7 +278,7 @@ function AdHocMatchModal({ show, onHide, adHocMatch, onStationChange, eventTeams
 
     const stationValue = (station) => {
         const entry = adHocMatch?.find((t) => t.station === station);
-        return entry?.teamNumber ? { value: entry.teamNumber, label: entry.teamNumber } : "";
+        return entry?.teamNumber ? { value: entry.teamNumber, label: teamLabels[entry.teamNumber] ?? entry.teamNumber } : "";
     };
 
     const stationSelect = (label, station, tabIndex, bgColor) => (

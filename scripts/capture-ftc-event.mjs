@@ -50,11 +50,19 @@ const seasons = Object.fromEntries(
   await Promise.all(teamNumbers.map(async (number) => [number, await get(`ftcscout/events/${number}`)]))
 );
 
+const recordTeams = {};
+for (const { matchData } of [...worldHighScores, ...regionHighScores]) {
+  const { eventCode } = matchData.event;
+  if (eventCode === code || recordTeams[eventCode]) continue;
+  const list = await get(`teams?eventCode=${eventCode}`);
+  recordTeams[eventCode] = { teams: list.teams.map(({ teamNumber, nameShort }) => ({ teamNumber, nameShort })) };
+}
+
 const fixture = {
   year,
   code,
   events: { events: events.filter((entry) => entry.regionCode === event.regionCode) },
-  teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, seasons, awards, worldHighScores, regionHighScores,
+  teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, seasons, awards, worldHighScores, regionHighScores, recordTeams,
   // Community notes are written by volunteers about real teams, so leave them out.
   updates: updates.map((row) => ({ teamNumber: row.teamNumber })),
 };

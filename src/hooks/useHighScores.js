@@ -85,6 +85,7 @@ export function useHighScores({
           //} else {
           //  details.eventName = score?.matchData?.event?.eventCode;
           //}
+          details.eventCode = score?.matchData?.event?.eventCode;
           details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
           // FTC API returns yearType like "2025FTCpenaltyFreequal"; normalize to "2025penaltyFreequal" so StatsPage matchTypes match
           let scoreType = score?.yearType;
@@ -153,6 +154,7 @@ export function useHighScores({
             } else {
               details.eventName = score?.matchData?.event?.eventCode;
             }
+            details.eventCode = score?.matchData?.event?.eventCode;
             details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
             // Strip year and district prefix to get bare score type suffix (e.g. "TBAPenaltyFreeplayoff")
             let scoreType = score?.yearType;
@@ -207,6 +209,7 @@ export function useHighScores({
         details.eventName = !_.isEmpty(eventnames[year])
           ? (eventnames[year][score?.matchData?.event?.eventCode] || score?.matchData?.event?.eventCode)
           : score?.matchData?.event?.eventCode;
+        details.eventCode = score?.matchData?.event?.eventCode;
         details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
         let scoreType = score?.yearType || score?.scoreType;
         // Region API returns e.g. "2025FTCRegionUSTXpenaltyFreequal" or "2025FTCRegionUSTXHOoffsettingqual" - extract suffix to match StatsPage matchTypes
@@ -520,6 +523,7 @@ export function useHighScores({
             details.eventName = code;
           }
 
+          details.eventCode = score?.matchData?.event?.eventCode;
           details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
           details.scoreType = score?.type + score?.level;
           details.matchName = score?.matchData?.match?.description;

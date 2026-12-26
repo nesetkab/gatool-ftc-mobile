@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { more, openEvent, tab } from "./event.mjs";
+import { event, more, openEvent, tab } from "./event.mjs";
 
 test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) => {
   await openEvent(page);
@@ -157,7 +157,7 @@ test("no page scrolls sideways or hides its main action", async ({ page }) => {
   await expect(page.locator(".m-seed")).toHaveCount(6);
   await fits("Playoffs");
   await page.getByRole("button", { name: "Bracket", exact: true }).click();
-  await expect(page.locator(".gatool-playoff-bracket")).toBeVisible();
+  await expect(page.locator(".m-bracket")).toBeVisible();
 
   await more(page, "Stats");
   await expect(page.locator(".m-record")).toHaveCount(10);
@@ -245,6 +245,39 @@ for (const name of ["Playoffs", "Stats", "Teams"]) {
     lefts.forEach((gap) => expect(gap).toBeGreaterThanOrEqual(12));
   });
 }
+
+test("match rows stay clear of the announce button", async ({ page }) => {
+  await openEvent(page);
+  const clear = async () => {
+    await expect(page.locator(".m-line").nth(12)).toBeVisible();
+    const gaps = await page.locator(".m-match-row:has(.m-icon-button)").evaluateAll((rows) =>
+      rows.map((row) => {
+        const lines = [...row.querySelectorAll(".m-line")].map((line) => line.getBoundingClientRect().right);
+        return row.querySelector(".m-icon-button").getBoundingClientRect().left - Math.max(...lines);
+      })
+    );
+    expect(gaps.length).toBeGreaterThan(5);
+    expect(Math.min(...gaps)).toBeGreaterThanOrEqual(0);
+  };
+  await tab(page, "Schedule");
+  await clear();
+  await more(page, "Playoffs");
+  await clear();
+});
+
+test("the bracket keeps its rows inside the cards", async ({ page }) => {
+  await openEvent(page);
+  await more(page, "Playoffs");
+  await page.getByRole("button", { name: "Bracket", exact: true }).click();
+  const spill = await page.locator(".m-bracket-match").evaluateAll((cards) =>
+    cards.map((card) => {
+      const { right } = card.getBoundingClientRect();
+      return Math.max(...[...card.querySelectorAll("*")].map((part) => part.getBoundingClientRect().right)) - right;
+    })
+  );
+  expect(spill.length).toBe(event.playoff.schedule.length);
+  expect(Math.max(...spill)).toBeLessThanOrEqual(0);
+});
 
 test("the end of announce is not hidden by the match bar", async ({ page }) => {
   await openEvent(page);

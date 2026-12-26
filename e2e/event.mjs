@@ -27,8 +27,11 @@ const answers = {
 /** Answers every gatool API call from the saved event. Unknown calls get a 404. */
 export async function mockApi(page, overrides = {}) {
   await page.route("https://api.gatool.org/**", (route) => {
-    const path = new URL(route.request().url()).pathname.replace("/ftc/v2/", "");
-    const json = overrides[path] ?? answers[path];
+    const { pathname, searchParams } = new URL(route.request().url());
+    const path = pathname.replace("/ftc/v2/", "");
+    // Records come from teams at other events.
+    const elsewhere = path.endsWith("/teams") && event.recordTeams[searchParams.get("eventCode")];
+    const json = overrides[path] ?? (elsewhere || answers[path]);
     return json
       ? route.fulfill({ json, headers: { "access-control-allow-origin": "*" } })
       : route.fulfill({ status: 404, body: "" });

@@ -42,6 +42,56 @@ test("jumps to a playoff match and shows alliances", async ({ page }) => {
   expect((await codes.allInnerTexts()).slice(-9)).toEqual(["M3", "M3+1", "M4", "M5", "M6", "M7", "M8", "M9", "M10"]);
 });
 
+test("a team number always comes with a name", async ({ page }) => {
+  await openEvent(page);
+  // The world record belongs to teams that are not here.
+  await expect(page.locator(".m-names-team", { hasText: "25631" })).toContainText("Proxima Nova");
+  // Names from other events can come a moment later.
+  const named = (rows) => expect(async () => {
+    const texts = await rows.allInnerTexts();
+    expect(texts.length).toBeGreaterThan(3);
+    for (const text of texts) expect(text).toMatch(/^\d+\s+\S/);
+  }).toPass({ timeout: 10_000 });
+  await named(page.locator(".m-names-team"));
+  await page.getByRole("button", { name: "Announce Card" }).click();
+  await page.getByRole("button", { name: "Yellow Card", exact: true }).click();
+  await page.locator(".modal .m-foul").first().click();
+  await named(page.locator(".foulRecipientChoices button"));
+  await page.getByRole("button", { name: /^8400/ }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Next" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Team 8400 Perfect Paradox is receiving a Yellow card");
+  await page.getByRole("button", { name: "Close Fouls" }).click();
+  await tab(page, "Schedule");
+  await named(page.locator(".m-line-teams > span"));
+  await page.getByLabel("Qualification 27 score details").click();
+  await named(page.locator(".m-breakdown-teams .m-names-team"));
+  await page.getByRole("button", { name: "Close" }).click();
+  await more(page, "Playoffs");
+  await named(page.locator(".m-line-teams > span"));
+  await page.getByRole("button", { name: "Bracket", exact: true }).click();
+  await named(page.locator(".m-bracket .m-line-teams > span"));
+  await more(page, "Stats");
+  await named(page.locator(".m-names-team"));
+});
+
+test("picks an alliance partner by name", async ({ page }) => {
+  await openEvent(page, {
+    [`2026/schedule/hybrid/${event.code}/playoff`]: { schedule: [] },
+    [`2026/alliances/${event.code}`]: { alliances: [], count: 0 },
+    [`2026/scores/${event.code}/playoff`]: { matchScores: [] },
+  });
+  await more(page, "Alliance selection");
+  const teams = page.locator(".availableTeam");
+  await expect(teams.first()).toContainText("Perfect Paradox");
+  await teams.filter({ hasText: "Koalafied" }).click();
+  // Twice: the app asks to confirm.
+  await page.getByRole("button", { name: /Gratefully Accept/ }).click();
+  await page.getByRole("button", { name: /Accept/ }).last().click();
+  await expect(page.locator(".alliance").first()).toContainText("Koalafied");
+  await expect(teams.filter({ hasText: "Koalafied" })).toHaveCount(0);
+  expect(await page.locator("main").evaluate((main) => main.scrollWidth - main.clientWidth)).toBeLessThanOrEqual(0);
+});
+
 test("filters the schedule, opens scores, and jumps to announce", async ({ page }) => {
   await openEvent(page);
   await tab(page, "Schedule");

@@ -7,6 +7,9 @@ import SixAllianceBracket from "components/SixAllianceBracket";
 import DaVinciTournamentBracket from "components/DaVinciTournamentBracket";
 import TwoAllianceBracket from "components/TwollianceBracket";
 import moment from "moment/moment";
+import PlayoffBracket, { bracketOf } from "../components/mobile/PlayoffBracket";
+import useTeamNames from "../hooks/useTeamNames";
+import { buildScheduleRows } from "../utils/scheduleRows";
 import PlayoffList from "../components/mobile/PlayoffList";
 import useIsPhone from "../hooks/useIsPhone";
 import AllianceSelection from "../components/AllianceSelection";
@@ -51,11 +54,16 @@ function AllianceSelectionPage({
     const isPhone = useIsPhone();
     const [playoffView, setPlayoffView] = useState("list");
     const phonePlayoffs = !!(isPhone && selectedEvent && playoffs && !nonStandardPlayoffs);
-    const showBracket = playoffs && !(phonePlayoffs && playoffView === "list");
     const schedules = useMemo(
         () => ({ practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode }),
         [practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode]
     );
+    const playoffRows = useMemo(() => buildScheduleRows(schedules).filter((row) => row.section === "Playoffs"), [schedules]);
+    const nameOf = useTeamNames();
+    // Offline playoffs are scored by tapping the drawing, so they keep it.
+    const phoneBracket = phonePlayoffs && !offlinePlayoffSchedule?.schedule?.length ? bracketOf(playoffRows) : null;
+    const beforePlayoffs = selectedEvent && (qualSchedule?.schedule?.length > 0 || practiceSchedule?.schedule?.length > 0) && !playoffs;
+    const showBracket = playoffs && !(phonePlayoffs && (playoffView === "list" || phoneBracket));
 
     const [overrideAllianceSelection, setOverrideAllianceSelection] = useState(false);
     const [resetAllianceSelection, setResetAllianceSelection] = useState(false);
@@ -219,6 +227,12 @@ function AllianceSelectionPage({
         return winner;
     }
 
+    const reloadRankings = () => {
+        previousRankingsRef.current = rankings?.lastUpdate;
+        setWaitingForRankingsUpdate(true);
+        loadEvent();
+    };
+
     useHotkeys('return', () => document.getElementById("resetAllianceSelection").click(), { scopes: 'resetAllianceSelection' });
 
 
@@ -232,7 +246,19 @@ function AllianceSelectionPage({
                 <div>
                     <Alert variant="warning" className="gatool-awaiting-message"><div><img src="loadingIcon.gif" alt="Loading data..." /></div><div>Waiting for Qualification Match Schedule</div></Alert>
                 </div>}
-            {selectedEvent && (qualSchedule?.schedule?.length > 0 || practiceSchedule?.schedule?.length > 0) && !playoffs &&
+            {isPhone && beforePlayoffs &&
+                <div className="m-card m-select-help">
+                    <p><b>{rankingsOverride ? "Check this order against the imported report first." : "Check this order against the scorekeeper first."}</b></p>
+                    {!allianceSelection && <p>Not every match has a result yet, so the order can still change.</p>}
+                    <p className="m-quiet">Ranks from {ranksLastUpdateDisplay}</p>
+                    <button type="button" className="m-button" onClick={reloadRankings}>Get new ranks</button>
+                    {!allianceSelection &&
+                        <label className="m-select-switch">
+                            <span>Start anyway</span>
+                            <Switch checked={overrideAllianceSelection} onChange={setOverrideAllianceSelection} height={24} width={44} />
+                        </label>}
+                </div>}
+            {!isPhone && beforePlayoffs &&
                 <div>
                     <h5><b>{eventLabel}</b><br />(Rankings last updated: {ranksLastUpdateDisplay})</h5>
                     <p>When the selection begins and the emcee introduces each Alliance Captain, tap the Alliance Captain's number to see their team name, school/organization, and home town.</p>
@@ -255,7 +281,7 @@ function AllianceSelectionPage({
                         </Alert>}
                     {allianceSelection && !rankingsOverride && !selectedEvent?.value?.code.includes("OFFLINE") &&
                         <Alert variant="success" >
-                            <div onClick={() => { previousRankingsRef.current = rankings?.lastUpdate; setWaitingForRankingsUpdate(true); loadEvent(); }}><b>We believe your event is ready for Alliance Selection, but you must confirm that the rank order below agrees with the rank order in FMS before proceeding with Alliance Selection. If you see a discrepancy, take these steps:
+                            <div onClick={reloadRankings}><b>We believe your event is ready for Alliance Selection, but you must confirm that the rank order below agrees with the rank order in FMS before proceeding with Alliance Selection. If you see a discrepancy, take these steps:
                                 <div>Tap the RESTART ALLIANCE SELECTION button below to reset using current data</div>
                                 <div>Tap this alert to see if we can get a more current rankings. <i>This will reload your event and may take a minute or two.</i></div>
                             </b><br />
@@ -333,9 +359,18 @@ function AllianceSelectionPage({
                     </div>
                     {playoffView === "list" && (
                         <PlayoffList
-                            schedules={schedules}
+                            rows={playoffRows}
                             alliances={alliances}
-                            teams={teamList?.teams ?? []}
+                            nameOf={nameOf}
+                            onAnnounce={setMatchFromMenu}
+                            remapNumberToString={remapNumberToString}
+                        />
+                    )}
+                    {playoffView === "bracket" && phoneBracket && (
+                        <PlayoffBracket
+                            bracket={phoneBracket}
+                            alliances={alliances}
+                            nameOf={nameOf}
                             onAnnounce={setMatchFromMenu}
                             remapNumberToString={remapNumberToString}
                         />
