@@ -43,6 +43,17 @@ test("the match bar is centered", async ({ page }) => {
   }
 });
 
+test("each alliance keeps its side on every page", async ({ page }) => {
+  await openEvent(page);
+  const scores = page.locator(".m-score");
+  const intro = await scores.innerText();
+  await page.getByRole("button", { name: "Glance" }).click();
+  await expect(page.locator(".m-tile")).toHaveCount(4);
+  expect(await scores.innerText()).toBe(intro);
+  await tab(page, "Play");
+  expect(await scores.innerText()).toBe(intro);
+});
+
 test("glance fits, opens a team, and focus clears the bars", async ({ page }) => {
   await openEvent(page);
   await page.getByRole("button", { name: "Glance" }).click();

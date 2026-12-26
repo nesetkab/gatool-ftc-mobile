@@ -79,6 +79,10 @@ describe("GlanceGrid", () => {
     expect(within(screen.getByRole("article")).getByText("Beehive")).toBeInTheDocument();
     expect(screen.getByText("36.33")).toBeInTheDocument();
     expect(screen.getAllByRole("button", { name: /Team/ })).toHaveLength(3);
+    // Alliances stay together in the bottom row: blue, blue, then the other red.
+    const slot = (name) =>
+      screen.getByRole("button", { name }).closest(".m-tile").style.getPropertyValue("--slot");
+    expect([slot(/36546/), slot(/28285/), slot(/8400/)]).toEqual(["0", "1", "2"]);
     expect(screen.getByRole("button", { name: "Show all teams" })).toHaveFocus();
     fireEvent.click(screen.getByRole("button", { name: /8400/ }));
     expect(within(screen.getByRole("article")).getByRole("heading")).toHaveTextContent("Team 8400");

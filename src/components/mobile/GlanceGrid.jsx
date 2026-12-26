@@ -37,7 +37,7 @@ function useRemainingHeight(gridRef) {
 const seasonOf = (EPA, team) =>
   EPA?.find?.((row) => row.teamNumber === team.teamNumber)?.epa;
 
-/** Left alliance first, for the one-row layout of a phone on its side. */
+/** Left alliance first, wherever the robots sit in one row. */
 function lanesOf(stations) {
   const left = stations[0]?.slice(0, -1);
   return [...stations].sort((a, b) => b.startsWith(left) - a.startsWith(left));
@@ -66,7 +66,7 @@ export default function GlanceGrid({ displayOrder, teamDetails, EPA, ...cardProp
   const hasThirdRobot = ["Red3", "Blue3"].some((station) => teamDetails[station]?.teamNumber);
   const stations = displayOrder.filter((station) => !station.endsWith("3") || hasThirdRobot);
   const lanes = lanesOf(stations);
-  const waiting = stations.filter((station) => station !== open);
+  const waiting = lanes.filter((station) => station !== open);
 
   return (
     <div

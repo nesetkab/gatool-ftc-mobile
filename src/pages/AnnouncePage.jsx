@@ -402,8 +402,8 @@ function AnnouncePage({
   const isByeMatch = Boolean(matchDetails?.description?.includes("Bye Match"));
 
   const glance = phoneCards && announceView === "glance";
-  // Same sides as Play-by-play, so a robot is where it stands on the field.
-  const glanceOrder = getPlayByPlayDisplayOrder(ftcMode, swapScreen);
+  // Both views and Play-by-play keep each alliance on the same side.
+  const fieldOrder = getPlayByPlayDisplayOrder(ftcMode, swapScreen);
   const phoneCardProps = {
     inPlayoffs,
     showRank: !inPlayoffs || Boolean(showQualsStats),
@@ -532,7 +532,7 @@ function AnnouncePage({
           adHocMode) && (
           <Container fluid {...swipeHandlers}>
             <TopButtons
-              blueFirst={glance && glanceOrder[0].startsWith("Blue")}
+              blueFirst={fieldOrder[0].startsWith("Blue")}
               previousMatch={previousMatch}
               nextMatch={nextMatch}
               currentMatch={currentMatch}
@@ -577,7 +577,7 @@ function AnnouncePage({
               <GlanceGrid
                 key={matchDetails.description}
                 {...phoneCardProps}
-                displayOrder={glanceOrder}
+                displayOrder={fieldOrder}
                 EPA={EPA}
                 teamDetails={teamDetails}
               />
