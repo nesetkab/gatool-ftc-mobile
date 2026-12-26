@@ -9,7 +9,7 @@ const LoginButton = ({ size = "sm", block = false, disabled = false }) => {
   // @ts-ignore
   const loginButton = (
     <Button size={size} disabled={disabled} onClick={() => openLoginModal()}>
-      <img src="/favicon-16x16.png" alt="gatool logo" />
+      <img src="/favicon.svg" width="16" height="16" alt="gatool logo" />
       <div className="d-none d-md-block navBarText">Log In</div>
     </Button>
   );
