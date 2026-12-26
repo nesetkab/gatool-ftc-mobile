@@ -27,7 +27,7 @@ Tablets and laptops keep the original layout.
 npm ci
 npm run dev        # http://localhost:3000
 npm test           # unit tests
-npx playwright install chromium
+npx playwright install chromium webkit
 npm run e2e        # phone tests against a saved event, no network
 npm run screenshots
 ```
