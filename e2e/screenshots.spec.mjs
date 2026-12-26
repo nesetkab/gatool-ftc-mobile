@@ -37,6 +37,8 @@ for (const colorScheme of ["light", "dark"]) {
     await save(page, `${colorScheme}-terms`);
     await page.getByRole("button", { name: "Field" }).click();
     await save(page, `${colorScheme}-field`);
+    await more(page, "Dad jokes");
+    await save(page, `${colorScheme}-dad-jokes`);
     if (colorScheme === "dark") return;
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForTimeout(500);

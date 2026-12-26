@@ -13,7 +13,7 @@ test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) 
     await tab(page, name);
     await check(name);
   }
-  for (const name of ["Setup", "Teams", "Playoffs", "Awards", "Stats", "Play-by-play", "Emcee numbers"]) {
+  for (const name of ["Setup", "Teams", "Playoffs", "Awards", "Stats", "Play-by-play", "Emcee numbers", "Dad jokes"]) {
     await more(page, name);
     await check(name);
   }
@@ -58,6 +58,21 @@ test("the cheat sheet fits the screen", async ({ page }) => {
     .locator(".m-tab")
     .evaluateAll((tabs) => tabs.map((each) => each.scrollHeight - each.clientHeight));
   expect(Math.max(...heights)).toBeLessThanOrEqual(0);
+});
+
+test("a dad joke fits the screen and keeps its place", async ({ page }) => {
+  await openEvent(page);
+  await more(page, "Dad jokes");
+  const next = page.getByRole("button", { name: "Next joke" });
+  const tabbar = await page.locator(".m-tabbar").boundingBox();
+  const { y, height } = await next.boundingBox();
+  expect(y + height).toBeLessThanOrEqual(tabbar.y);
+  await next.click();
+  await expect(page.locator(".m-joke-count")).toHaveText(/^2 of/);
+  // The place is saved in the background, so give it a moment before leaving.
+  await page.waitForTimeout(500);
+  await page.reload();
+  await expect(page.locator(".m-joke-count")).toHaveText(/^2 of/);
 });
 
 test("each alliance keeps its side on every page", async ({ page }) => {
