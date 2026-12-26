@@ -25,12 +25,18 @@ for (const colorScheme of ["light", "dark"]) {
     await page.waitForTimeout(300);
     await save(page, `${colorScheme}-focus`);
     await page.getByRole("button", { name: "Focus mode" }).click();
-    await tab(page, "Play");
+    await more(page, "Play-by-play");
     await save(page, `${colorScheme}-play-by-play`);
     await tab(page, "Schedule");
     await save(page, `${colorScheme}-schedule`);
     await tab(page, "Ranks");
     await save(page, `${colorScheme}-ranks`);
+    await tab(page, "Cheat sheet");
+    await save(page, `${colorScheme}-cheat-sheet`);
+    await page.getByRole("button", { name: "Terms" }).click();
+    await save(page, `${colorScheme}-terms`);
+    await page.getByRole("button", { name: "Field" }).click();
+    await save(page, `${colorScheme}-field`);
     if (colorScheme === "dark") return;
     await page.getByRole("button", { name: "More", exact: true }).click();
     await page.waitForTimeout(500);
@@ -39,7 +45,7 @@ for (const colorScheme of ["light", "dark"]) {
     await save(page, "light-teams");
     await more(page, "Playoffs");
     await save(page, "light-playoffs");
-    await tab(page, "Play");
+    await more(page, "Play-by-play");
     await page.setViewportSize({ width: 844, height: 390 });
     await page.locator("main").evaluate((main) => main.scrollTo(0, 0));
     await save(page, "light-landscape");

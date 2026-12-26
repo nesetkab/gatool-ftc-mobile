@@ -9,11 +9,11 @@ test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) 
       .evaluate((main) => ({ scroll: main.scrollWidth, client: main.clientWidth }));
     expect.soft(scroll, `${name} is wider than the screen`).toBeLessThanOrEqual(client);
   };
-  for (const name of ["Announce", "Play", "Schedule", "Ranks"]) {
+  for (const name of ["Announce", "Cheat sheet", "Schedule", "Ranks"]) {
     await tab(page, name);
     await check(name);
   }
-  for (const name of ["Setup", "Teams", "Playoffs", "Awards", "Stats", "Cheat sheet", "Emcee numbers"]) {
+  for (const name of ["Setup", "Teams", "Playoffs", "Awards", "Stats", "Play-by-play", "Emcee numbers"]) {
     await more(page, name);
     await check(name);
   }
@@ -43,6 +43,23 @@ test("the match bar is centered", async ({ page }) => {
   }
 });
 
+test("the cheat sheet fits the screen", async ({ page }) => {
+  await openEvent(page);
+  await tab(page, "Cheat sheet");
+  for (const [part, text] of [["Scoring", "Pollinator 2: 7 tips"], ["Terms", "Nectar"], ["Field", "Audience"]]) {
+    await page.getByRole("button", { name: part, exact: true }).click();
+    await expect(page.getByText(text, { exact: true })).toBeAttached();
+    const { scroll, client } = await page
+      .locator("main")
+      .evaluate((main) => ({ scroll: main.scrollWidth, client: main.clientWidth }));
+    expect(scroll, `${part} is wider than the screen`).toBeLessThanOrEqual(client);
+  }
+  const heights = await page
+    .locator(".m-tab")
+    .evaluateAll((tabs) => tabs.map((each) => each.scrollHeight - each.clientHeight));
+  expect(Math.max(...heights)).toBeLessThanOrEqual(0);
+});
+
 test("each alliance keeps its side on every page", async ({ page }) => {
   await openEvent(page);
   const scores = page.locator(".m-score");
@@ -50,7 +67,7 @@ test("each alliance keeps its side on every page", async ({ page }) => {
   await page.getByRole("button", { name: "Glance" }).click();
   await expect(page.locator(".m-tile")).toHaveCount(4);
   expect(await scores.innerText()).toBe(intro);
-  await tab(page, "Play");
+  await more(page, "Play-by-play");
   expect(await scores.innerText()).toBe(intro);
 });
 
