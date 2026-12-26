@@ -66,7 +66,7 @@ export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode,
 export function shortMatchLabel(label) {
   return label
     .replace("Qualification", "Qual")
-    .replace(" Bracket Round ", " R")
+    .replace(/ Bracket\s+Round /, " R")
     .replace(" Match ", " M");
 }
 

@@ -372,6 +372,12 @@
   text-overflow: ellipsis;
 }
 
+@media (max-width: 360px) {
+  .m-matchbar-step { flex-basis: 44px; }
+  .m-matchbar-step--next { flex-basis: 60px; }
+  .m-matchbar-pick { padding: 0 4px; }
+}
+
 .m-matchbar-space { height: calc(var(--m-matchbar) + 16px); }
 
 /* ---------- announce ---------- */
@@ -655,6 +661,14 @@
 
 .m-line-teams { display: flex; gap: 14px; }
 .m-line-teams > span { min-width: 3.1rem; }
+.m-line-score { white-space: nowrap; }
+
+.m-line-bonus {
+  margin-right: 10px;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
 .m-line-hit { text-decoration: underline; text-decoration-thickness: 2px; }
 
 .m-ranks {
@@ -768,6 +782,28 @@
   max-width: none;
 }
 
+/* "Announce Card" has to fit a third of a 320px screen. */
+.is-phone .btn-lg.w-100 {
+  padding: 8px 4px;
+  font-size: 1rem;
+}
+
+/* Three columns, or 22 teams take four screens to scroll. */
+.is-phone .allianceContainer .col:has(> .availableTeam) {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+
+.is-phone .allianceContainer .availableTeam {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 44px;
+  margin: 0;
+}
+
 .is-phone .m-cheatsheet { overflow-x: auto; }
 .is-phone .m-cheatsheet > img { width: 1000px; max-width: none; }
 .is-phone .flashCards { overflow-x: hidden; }
@@ -779,6 +815,23 @@
 
 @media (max-width: 767px) {
   .modal .table td:first-child { overflow-wrap: anywhere; }
+}
+
+/* Browser toolbars take about 180px. Tighten up so all four robots still fit. */
+@media (max-height: 760px) and (orientation: portrait) {
+  .m-field { gap: 4px; }
+  .m-robot { padding-bottom: 3px; }
+  .m-robot-head { margin-bottom: 1px; padding: 1px 8px; }
+  .m-robot-number { font-size: 1.375rem; }
+  .m-robot > .m-robot-name { font-size: 1rem; }
+  .m-robot > p { font-size: 0.8125rem; line-height: 1.3; }
+  .m-robot > .m-robot-org { display: none; }
+  .m-robot > .m-stats { margin-top: 1px; }
+  .m-stats > div { font-size: 0.8125rem; line-height: 1.25; }
+  .m-match { padding: 4px 4px 6px; }
+  .m-match-title { font-size: 1.1875rem; }
+  .m-score { margin-top: 3px; }
+  .m-score-side { padding: 1px 8px; font-size: 1.1875rem; }
 }
 
 /* Phone on its side: shorter bars, four robots across. */

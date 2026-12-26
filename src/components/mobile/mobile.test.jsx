@@ -101,7 +101,7 @@ describe("match controls", () => {
   });
 
   it("shortens bracket names", () => {
-    expect(shortMatchLabel("Upper Bracket Round 1 Match 2")).toBe("Upper R1 M2");
+    expect(shortMatchLabel("Upper Bracket  Round 1 Match 2")).toBe("Upper R1 M2");
   });
 
   it("puts the score in the same order as the page", () => {
