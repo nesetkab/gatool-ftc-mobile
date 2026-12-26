@@ -2,7 +2,7 @@
 
 A fork of [gatool](https://github.com/arthurlockman/gatool-ui), the ***FIRST®*** Game Announcer tool, rebuilt for FTC announcers who work from a phone. The original by Arthur Rosa, Arthur Lockman, James Lockman and contributors is at [gatool.org](https://gatool.org). This fork is not run by them or by ***FIRST***.
 
-![Announce, holding to start the match timer, the timer running, and terms in dark mode](docs/screenshots/render.png)
+![Stats, high scores under the teams, choosing a card, and Announce in dark mode](docs/screenshots/render.png)
 
 More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They use the real 2026 Beehive Qualifier.
 
