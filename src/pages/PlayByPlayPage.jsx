@@ -9,6 +9,9 @@ import { useSwipeable } from "react-swipeable";
 import NotificationBanner from "components/NotificationBanner";
 import EventNotificationBanner from "components/EventNotificationBanner";
 import moment from "moment";
+import useIsPhone from "../hooks/useIsPhone";
+import useWakeLock from "../hooks/useWakeLock";
+import PlayByPlayGrid from "../components/mobile/PlayByPlayGrid";
 import useScrollPosition from "../hooks/useScrollPosition";
 import { useScrollToTop } from "../contextProviders/ScrollContainerContext";
 import { useEffect, useMemo, useRef } from "react";
@@ -16,7 +19,7 @@ import { getAllianceLookupEntry } from "../utils/allianceLookup";
 import { matchHasPostedResult } from "../utils/playoffReserveEdits";
 import { applyPlayoffStationOrderToMatch } from "../utils/playoffStationOrderEdits";
 import { getPlayByPlayDisplayOrder } from "../utils/playByPlayDisplayOrder";
-import { teamsPerMatch } from "../utils/programConstants";
+import { isFtcLayout, teamsPerMatch } from "../utils/programConstants";
 import { rankThreshold } from "../utils/rankThreshold";
 import { useSettings } from "../contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
@@ -60,6 +63,10 @@ function PlayByPlayPage({
   // Remember scroll position for Play by play page
   useScrollPosition('playbyplay', true, false, useScrollMemory);
   const scrollToTop = useScrollToTop();
+  const isPhone = useIsPhone();
+  const phoneCards = isPhone && isFtcLayout(ftcMode);
+  // Announcers look down between matches. Do not let the phone lock itself.
+  useWakeLock(isPhone && Boolean(selectedEvent));
 
   const isRegionalEvent = !ftcMode && !selectedEvent?.value?.districtCode;
   const regionalDetailForSeason = regionalEventDetail?.season === selectedYear?.value ? regionalEventDetail : null;
@@ -545,6 +552,7 @@ function PlayByPlayPage({
           adHocMode) && (
           <Container fluid {...swipeHandlers}>
             <TopButtons
+              blueFirst={displayOrder[0].startsWith("Blue")}
               previousMatch={previousMatch}
               nextMatch={nextMatch}
               currentMatch={currentMatch}
@@ -588,7 +596,16 @@ function PlayByPlayPage({
               eventBell={eventBell}
               setEventBell={setEventBell}
             ></EventNotificationBanner>
-            {!matchDetails?.description?.includes("Bye Match") && (
+            {phoneCards && matchDetails && !matchDetails.description?.includes("Bye Match") && (
+              <PlayByPlayGrid
+                displayOrder={displayOrder}
+                teamDetails={teamDetails}
+                inPlayoffs={inPlayoffs}
+                allianceCount={allianceCount}
+                remapNumberToString={remapNumberToString}
+              />
+            )}
+            {!phoneCards && !matchDetails?.description?.includes("Bye Match") && (
               <table className={"playByPlayTable"}>
                 <tbody>
                   <tr className={"gatool-playbyplay"}>
