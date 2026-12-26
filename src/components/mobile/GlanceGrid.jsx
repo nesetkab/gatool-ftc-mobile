@@ -6,7 +6,7 @@ import TeamStats from "./TeamStats";
 import { ScrollContainerContext } from "../../contextProviders/ScrollContainerContext";
 import { teamField } from "../../utils/teamFacts";
 
-const MIN_HEIGHT = 200;
+const MIN_HEIGHT = 150;
 
 /** Fills whatever is left between the match header and the bars. */
 function useRemainingHeight(gridRef) {

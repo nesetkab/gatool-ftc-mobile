@@ -13,6 +13,8 @@ import { useSettings } from "../contexts/SettingsContext";
 import AdHocMatchModal from "../components/AdHocMatchModal";
 import useIsPhone from "../hooks/useIsPhone";
 import { PhoneMatchBar, PhoneMatchHeader } from "./mobile/PhoneMatchControls";
+import MatchTimer from "./mobile/MatchTimer";
+import { isFtcLayout } from "../utils/programConstants";
 import {
     hasLocalPlayoffReserveSetOverride,
     syncAllianceLookupRound3Entry,
@@ -985,6 +987,7 @@ function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatc
                     actions={actions}
                     blueFirst={blueFirst}
                 />
+                {isFtcLayout(ftcMode) && <MatchTimer match={matchDetails?.description} />}
                 {!adHocMode && (
                     <PhoneMatchBar
                         matchMenu={matchMenu}

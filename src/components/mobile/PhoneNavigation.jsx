@@ -20,6 +20,7 @@ import {
 import AuthWidget from "../AuthWidget";
 import { canFocus, usePhoneView } from "../../contexts/PhoneViewContext";
 import { isFtcLayout } from "../../utils/programConstants";
+import useMatchTimer from "../../hooks/useMatchTimer";
 import BottomNavigation from "../BottomNavigation";
 
 const views = [
@@ -56,6 +57,17 @@ function ViewControls({ pathname, ftcMode }) {
         <FocusIcon aria-hidden="true" />
       </button>
     </>
+  );
+}
+
+/** The match goes on while the announcer looks something up on another tab. */
+function RunningTimer() {
+  const now = useMatchTimer();
+  if (!now || now.phase === "over") return null;
+  return (
+    <Link to="/announce" className="m-header-timer" aria-label={`${now.label} ${now.clock}`}>
+      {now.clock}
+    </Link>
   );
 }
 
@@ -126,6 +138,7 @@ export default function PhoneNavigation({
           </span>
         </Link>
         {!isOnline && <WifiOff className="m-header-offline" title="Offline" />}
+        {pathname !== "/announce" && <RunningTimer />}
         {!focus && <AuthWidget {...authProps} />}
         {selectedEvent && canFocus(pathname) && (
           <ViewControls pathname={pathname} ftcMode={ftcMode} />
