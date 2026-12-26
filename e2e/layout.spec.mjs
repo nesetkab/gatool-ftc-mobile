@@ -23,3 +23,22 @@ test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) 
     expect(Math.min(width, height)).toBeGreaterThanOrEqual(37);
   }
 });
+
+test("the match bar is centered", async ({ page }) => {
+  await openEvent(page);
+  const middle = async (selector) => {
+    const { x, y, width, height } = await page.locator(selector).boundingBox();
+    return [x + width / 2, y + height / 2];
+  };
+  const pairs = [
+    [".m-matchbar-pick", ".m-matchbar"],
+    [".m-matchbar-label", ".m-matchbar-pick"],
+    [".m-matchbar-step >> nth=0 >> svg", ".m-matchbar-step >> nth=0"],
+    [".m-matchbar-step--next svg", ".m-matchbar-step--next"],
+  ];
+  for (const [inner, outer] of pairs) {
+    const [a, b] = [await middle(inner), await middle(outer)];
+    expect.soft(Math.abs(a[0] - b[0]), `${inner} sideways`).toBeLessThanOrEqual(1);
+    expect.soft(Math.abs(a[1] - b[1]), `${inner} up and down`).toBeLessThanOrEqual(1);
+  }
+});

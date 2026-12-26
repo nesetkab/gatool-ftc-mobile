@@ -1,7 +1,7 @@
 import moment from "moment";
 import { useState } from "react";
 import { useInterval } from "react-interval-hook";
-import { CaretLeftFill, CaretRightFill } from "react-bootstrap-icons";
+import { CaretLeftFill, CaretRightFill, ChevronDown } from "react-bootstrap-icons";
 import { useSettings } from "../../contexts/SettingsContext";
 import { matchDelay, matchStatusText } from "../../utils/matchDelay";
 import { matchHasPostedResult } from "../../utils/playoffReserveEdits";
@@ -70,6 +70,9 @@ export function shortMatchLabel(label) {
     .replace(" Match ", " M");
 }
 
+const optionText = ({ label, matchCompleted }) =>
+  `${shortMatchLabel(label)}${matchCompleted ? ", played" : ""}`;
+
 /** Previous, jump, next. Sits right above the tab bar so one thumb can reach it. */
 export function PhoneMatchBar({ matchMenu, currentMatch, onPick, onPrevious, onNext }) {
   const position = matchMenu.findIndex((match) => match.value === currentMatch);
@@ -84,22 +87,27 @@ export function PhoneMatchBar({ matchMenu, currentMatch, onPick, onPrevious, onN
       >
         <CaretLeftFill aria-hidden="true" />
       </button>
-      {/* A native select opens the phone's own picker, with no keyboard. */}
-      <select
-        className="m-matchbar-pick"
-        aria-label="Jump to match"
-        value={currentMatch ?? ""}
-        onChange={(event) =>
-          onPick(matchMenu.find((match) => match.value === Number(event.target.value)))
-        }
-      >
-        {matchMenu.map((match) => (
-          <option key={match.value} value={match.value}>
-            {shortMatchLabel(match.label)}
-            {match.matchCompleted ? ", played" : ""}
-          </option>
-        ))}
-      </select>
+      {/* The native select is invisible on top, so the phone's own picker still
+          opens. Browsers do not let a select center its own text. */}
+      <span className="m-matchbar-pick">
+        <span className="m-matchbar-label" aria-hidden="true">
+          {position >= 0 ? optionText(matchMenu[position]) : "Pick a match"}
+        </span>
+        <ChevronDown aria-hidden="true" />
+        <select
+          aria-label="Jump to match"
+          value={currentMatch ?? ""}
+          onChange={(event) =>
+            onPick(matchMenu.find((match) => match.value === Number(event.target.value)))
+          }
+        >
+          {matchMenu.map((match) => (
+            <option key={match.value} value={match.value}>
+              {optionText(match)}
+            </option>
+          ))}
+        </select>
+      </span>
       <button
         type="button"
         className="m-matchbar-step m-matchbar-step--next"

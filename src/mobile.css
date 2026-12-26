@@ -225,6 +225,16 @@
 
 .m-quiet { color: var(--m-quiet); }
 
+/* Icons sit on the text baseline by default, which is about 3px low. */
+.m-matchbar svg,
+.m-icon-button svg,
+.m-tab-icon svg { display: block; }
+
+.m-header .btn {
+  display: inline-flex;
+  align-items: center;
+}
+
 .m-button {
   min-height: 44px;
   padding: 0 16px;
@@ -236,7 +246,10 @@
 }
 
 .m-icon-button {
+  display: flex;
   flex: none;
+  align-items: center;
+  justify-content: center;
   width: 48px;
   border: 0;
   border-left: 1px solid var(--m-line);
@@ -351,13 +364,16 @@
   color: inherit;
 }
 
+/* Same width on both sides keeps the picker in the middle of the bar. */
 .m-matchbar-step {
-  flex: 0 0 60px;
+  display: flex;
+  flex: 0 0 72px;
+  align-items: center;
+  justify-content: center;
   font-size: 1.25rem;
 }
 
 .m-matchbar-step--next {
-  flex-basis: 88px;
   border-color: #14713a;
   background: #14713a;
   color: #ffffff;
@@ -366,16 +382,43 @@
 .m-matchbar-step:disabled { opacity: 0.4; }
 
 .m-matchbar-pick {
+  position: relative;
+  display: flex;
   flex: 1;
+  align-items: center;
+  justify-content: center;
   min-width: 0;
-  padding: 0 8px;
+  padding: 0 24px;
+}
+
+.m-matchbar-pick:focus-within {
+  outline: 2px solid var(--m-accent);
+  outline-offset: 1px;
+}
+
+.m-matchbar-label {
+  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.m-matchbar-pick > svg {
+  position: absolute;
+  right: 9px;
+  font-size: 0.75rem;
+}
+
+.m-matchbar-pick > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
 }
 
 @media (max-width: 360px) {
-  .m-matchbar-step { flex-basis: 44px; }
-  .m-matchbar-step--next { flex-basis: 60px; }
-  .m-matchbar-pick { padding: 0 4px; }
+  .m-matchbar-step { flex-basis: 52px; }
+  .m-matchbar-pick { padding: 0 20px; }
+  .m-matchbar-pick > svg { right: 6px; }
 }
 
 .m-matchbar-space { height: calc(var(--m-matchbar) + 16px); }
@@ -866,4 +909,36 @@
 /* Two five digit captains have to fit side by side. */
 .is-phone [class*="davidPriceDetail"] {
   font-size: min(11vw, 60px);
+}
+
+/* IBM Plex Sans has uneven space above and below. Trim it, so the letters get
+   centered and not the space around them. Last in the file, because the trimmed
+   text needs its own padding. */
+@supports (text-box: trim-both cap alphabetic) {
+  .m-rank,
+  .m-button,
+  .m-matchbar-label,
+  .m-score-side,
+  .m-score-result,
+  .m-segments button,
+  .m-team-number,
+  .m-robot-number,
+  .m-line-teams > span,
+  .m-line-score { text-box: trim-both cap alphabetic; }
+
+  .m-rank { padding-block: 9px; }
+  .m-robot-head .m-rank { padding-block: 8px; }
+  .m-matchbar-label { padding-block: 8px; }
+  .m-score-side,
+  .m-score-result { padding-block: 11px; }
+  .m-line { align-items: center; padding-block: 8px; }
+  .m-team-number { margin-block: 8px; }
+  .m-robot-number { margin-block: 8px; }
+
+  @media (max-height: 760px) {
+    .m-score-side,
+    .m-score-result { padding-block: 8px; }
+    .m-robot-number { margin-block: 6px; }
+    .m-robot-head .m-rank { padding-block: 6px; }
+  }
 }
