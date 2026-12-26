@@ -3,6 +3,7 @@ import moment from 'moment/moment';
 import { Col } from 'react-bootstrap';
 import { useInterval } from 'react-interval-hook';
 import { useSettings } from "../contexts/SettingsContext";
+import { matchDelay } from "../utils/matchDelay";
 
 const MatchClock = ({ matchDetails }) => {
     const { timeFormat } = useSettings();
@@ -31,34 +32,11 @@ const MatchClock = ({ matchDetails }) => {
     }, [matchDetails, start, stop]);
 
     //display the delay on the Announce Screen if we have a schedule
-    var timeDifference = 0;
-    var matchDelay = "";
-    if (matchDetails?.actualStartTime) {
-        timeDifference = moment(matchDetails?.actualStartTime).diff(matchDetails?.startTime, "minutes");
-        if (timeDifference < 0) {
-            matchDelay = "alert-success";
-        } else if ((timeDifference >= 0) && (timeDifference < 10)) {
-            matchDelay = "alert-success";
-        } else if ((timeDifference >= 10) && (timeDifference < 20)) {
-            matchDelay = "alert-warning";
-        } else if (timeDifference >= 20) {
-            matchDelay = "alert-danger";
-        }
-    } else {
-        timeDifference = moment(currentTime).diff(matchDetails?.startTime, "minutes");
-        if (timeDifference < 0) {
-            matchDelay = "alert-success";
-        } else if ((timeDifference >= 0) && (timeDifference < 10)) {
-            matchDelay = "alert-success";
-        } else if ((timeDifference >= 10) && (timeDifference < 20)) {
-            matchDelay = "alert-warning";
-        } else if (timeDifference >= 20) {
-            matchDelay = "alert-danger";
-        }
-
-    }
+    const { minutes, level } = matchDelay(matchDetails, currentTime);
+    const timeDifference = minutes ?? 0;
+    const delayClass = `alert-${level}`;
     return (
-        <Col xs={"2"} lg={"2"} className={`matchClock ${matchDelay}`}>
+        <Col xs={"2"} lg={"2"} className={`matchClock ${delayClass}`}>
             <div className="matchClock-current"><b>{moment(currentTime).format(timeFormat.value)}</b></div>
             {matchDetails?.actualStartTime && (
                 <div className="matchClock-actual">

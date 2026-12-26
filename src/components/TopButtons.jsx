@@ -11,6 +11,8 @@ import {
 } from "../utils/playoffReserveEdits";
 import { useSettings } from "../contexts/SettingsContext";
 import AdHocMatchModal from "../components/AdHocMatchModal";
+import useIsPhone from "../hooks/useIsPhone";
+import { PhoneMatchBar, PhoneMatchHeader } from "./mobile/PhoneMatchControls";
 import {
     hasLocalPlayoffReserveSetOverride,
     syncAllianceLookupRound3Entry,
@@ -187,8 +189,9 @@ function SortableTeamRow({ id, teamNumber, orderHint, station }) {
 
 // ─── TopButtons ───────────────────────────────────────────────────────────────
 
-function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatchFromMenu, selectedEvent, matchDetails, rawMatchDetailsForReserve = null, alliances, setAlliances, rankings, inPlayoffs, backupTeam, setBackupTeam, upsertPlayoffReserveOverlay, removePlayoffReserveOverlay, playoffReserveEdits, playoffStationOrderEdits, upsertPlayoffStationOrderOverlay, removePlayoffStationOrderOverlay, teamList, adHocMatch, setAdHocMatch, adHocMode, adHocRedAlliance, setAdHocRedAlliance, adHocBlueAlliance, setAdHocBlueAlliance, playoffOnly, eventLabel, ftcMode, remapNumberToString, remapStringToNumber, allianceSelectionArrays }) {
+function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatchFromMenu, selectedEvent, matchDetails, rawMatchDetailsForReserve = null, alliances, setAlliances, rankings, inPlayoffs, backupTeam, setBackupTeam, upsertPlayoffReserveOverlay, removePlayoffReserveOverlay, playoffReserveEdits, playoffStationOrderEdits, upsertPlayoffStationOrderOverlay, removePlayoffStationOrderOverlay, teamList, adHocMatch, setAdHocMatch, adHocMode, adHocRedAlliance, setAdHocRedAlliance, adHocBlueAlliance, setAdHocBlueAlliance, playoffOnly, eventLabel, ftcMode, remapNumberToString, remapStringToNumber, allianceSelectionArrays, blueFirst = false }) {
     const { swapScreen } = useSettings();
+    const isPhone = useIsPhone();
 
     // ── shared modal state ────────────────────────────────────────────────────
     const [showTeamOpsModal, setShowTeamOpsModal] = useState(false);
@@ -779,108 +782,8 @@ function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatc
             ? "Add / Reorder Teams"
             : "Reorder Teams";
 
-    return (
+    const teamModals = (
         <>
-            <Row style={{ paddingTop: "10px", paddingBottom: "10px" }}>
-                <Col xs={"2"} lg={"3"}>
-                    {!adHocMode && (
-                        <Button
-                            size="lg"
-                            variant="outline-success"
-                            className={"gatool-button buttonNoWrap"}
-                            onClick={previousMatch}
-                        >
-                            {inPractice ? (
-                                <span>
-                                    <CaretLeftFill /> <CaretLeftFill />
-                                </span>
-                            ) : (
-                                <>
-                                    <span className={"d-none d-lg-block"}>
-                                        <CaretLeftFill /> Previous Match
-                                    </span>
-                                    <span className={"d-block d-lg-none"}>
-                                        <CaretLeftFill /> <CaretLeftFill />
-                                    </span>
-                                </>
-                            )}
-                        </Button>
-                    )}
-                </Col>
-                {!adHocMode && <MatchClock matchDetails={matchDetails} />}
-                <Col
-                    xs={topBarCenterColXs}
-                    lg={!ftcMode && (inPlayoffs || inPractice) ? (showTopBarTeamOpsCol ? "3" : "4") : "4"}
-                >
-                    <b>
-                        {eventLabel
-                            ?.replace("FIRST Championship - ", "")
-                            .replace("FIRST In Texas District Championship - ", "")
-                            .replace("FIRST Ontario Provincial Championship - ", "")
-                            .replace("New England FIRST District Championship - ", "")}
-                    </b>
-                    <br />
-                    {!adHocMode && (
-                        <Select
-                            classNamePrefix="gatool-rs"
-                            options={matchMenu}
-                            value={currentMatch ? (matchMenu.find(m => m.value === currentMatch) ?? matchMenu[0]) : matchMenu[0]}
-                            onChange={handleMatchSelection}
-                            classNames={{
-                                option: (props) =>
-                                    props.data?.matchCompleted
-                                        ? "gatool-match-completed-option"
-                                        : "",
-                            }}
-                            ref={selectRef}
-                        />
-                    )}
-                    {adHocMode && <span className="announceOrganization">TEST MATCH</span>}
-                </Col>
-
-                {showTopBarTeamOpsCol && (
-                    <Col className="promoteBackup" xs={1} onClick={handleShow}>
-                        <ArrowUpSquareFill />
-                        <br />
-                        {showTopBarAddTeamCol ? "Add/Reorder" : "Reorder"}
-                        <br />
-                        Teams
-                    </Col>
-                )}
-                {showTopBarChangeTeamsCol && (
-                    <Col className="promoteBackup" xs={1} onClick={handleAdHoc}>
-                        Change
-                        <br />
-                        Teams
-                    </Col>
-                )}
-
-                <Col xs={"2"} lg={"3"}>
-                    {!adHocMode && (
-                        <Button
-                            size="lg"
-                            variant="outline-success"
-                            className={"gatool-button buttonNoWrap"}
-                            onClick={nextMatch}
-                        >
-                            {inPractice ? (
-                                <span>
-                                    <CaretRightFill /> <CaretRightFill />
-                                </span>
-                            ) : (
-                                <>
-                                    <span className={"d-none d-lg-block"}>
-                                        Next Match <CaretRightFill />
-                                    </span>
-                                    <span className={"d-block d-lg-none"}>
-                                        <CaretRightFill /> <CaretRightFill />
-                                    </span>
-                                </>
-                            )}
-                        </Button>
-                    )}
-                </Col>
-
                 {/* ── Combined Add Team / Reorder Teams modal ── */}
                 <Modal
                     centered
@@ -1061,6 +964,144 @@ function TopButtons({ previousMatch, nextMatch, currentMatch, matchMenu, setMatc
                     selectedBlueAlliance={adHocBlueAlliance}
                     setSelectedBlueAlliance={setAdHocBlueAlliance}
                 />
+        </>
+    );
+
+    if (isPhone) {
+        const actions = [
+            showTopBarTeamOpsCol && {
+                label: showTopBarAddTeamCol ? "Add or reorder teams" : "Reorder teams",
+                onClick: handleShow,
+            },
+            showTopBarChangeTeamsCol && { label: "Change teams", onClick: handleAdHoc },
+        ].filter(Boolean);
+        return (
+            <>
+                <PhoneMatchHeader
+                    matchDetails={matchDetails}
+                    adHocMode={adHocMode}
+                    inPlayoffs={inPlayoffs}
+                    ftcMode={ftcMode}
+                    actions={actions}
+                    blueFirst={blueFirst}
+                />
+                {!adHocMode && (
+                    <PhoneMatchBar
+                        matchMenu={matchMenu}
+                        currentMatch={currentMatch}
+                        onPick={setMatchFromMenu}
+                        onPrevious={previousMatch}
+                        onNext={nextMatch}
+                    />
+                )}
+                {teamModals}
+            </>
+        );
+    }
+
+    return (
+        <>
+            <Row style={{ paddingTop: "10px", paddingBottom: "10px" }}>
+                <Col xs={"2"} lg={"3"}>
+                    {!adHocMode && (
+                        <Button
+                            size="lg"
+                            variant="outline-success"
+                            className={"gatool-button buttonNoWrap"}
+                            onClick={previousMatch}
+                        >
+                            {inPractice ? (
+                                <span>
+                                    <CaretLeftFill /> <CaretLeftFill />
+                                </span>
+                            ) : (
+                                <>
+                                    <span className={"d-none d-lg-block"}>
+                                        <CaretLeftFill /> Previous Match
+                                    </span>
+                                    <span className={"d-block d-lg-none"}>
+                                        <CaretLeftFill /> <CaretLeftFill />
+                                    </span>
+                                </>
+                            )}
+                        </Button>
+                    )}
+                </Col>
+                {!adHocMode && <MatchClock matchDetails={matchDetails} />}
+                <Col
+                    xs={topBarCenterColXs}
+                    lg={!ftcMode && (inPlayoffs || inPractice) ? (showTopBarTeamOpsCol ? "3" : "4") : "4"}
+                >
+                    <b>
+                        {eventLabel
+                            ?.replace("FIRST Championship - ", "")
+                            .replace("FIRST In Texas District Championship - ", "")
+                            .replace("FIRST Ontario Provincial Championship - ", "")
+                            .replace("New England FIRST District Championship - ", "")}
+                    </b>
+                    <br />
+                    {!adHocMode && (
+                        <Select
+                            classNamePrefix="gatool-rs"
+                            options={matchMenu}
+                            value={currentMatch ? (matchMenu.find(m => m.value === currentMatch) ?? matchMenu[0]) : matchMenu[0]}
+                            onChange={handleMatchSelection}
+                            classNames={{
+                                option: (props) =>
+                                    props.data?.matchCompleted
+                                        ? "gatool-match-completed-option"
+                                        : "",
+                            }}
+                            ref={selectRef}
+                        />
+                    )}
+                    {adHocMode && <span className="announceOrganization">TEST MATCH</span>}
+                </Col>
+
+                {showTopBarTeamOpsCol && (
+                    <Col className="promoteBackup" xs={1} onClick={handleShow}>
+                        <ArrowUpSquareFill />
+                        <br />
+                        {showTopBarAddTeamCol ? "Add/Reorder" : "Reorder"}
+                        <br />
+                        Teams
+                    </Col>
+                )}
+                {showTopBarChangeTeamsCol && (
+                    <Col className="promoteBackup" xs={1} onClick={handleAdHoc}>
+                        Change
+                        <br />
+                        Teams
+                    </Col>
+                )}
+
+                <Col xs={"2"} lg={"3"}>
+                    {!adHocMode && (
+                        <Button
+                            size="lg"
+                            variant="outline-success"
+                            className={"gatool-button buttonNoWrap"}
+                            onClick={nextMatch}
+                        >
+                            {inPractice ? (
+                                <span>
+                                    <CaretRightFill /> <CaretRightFill />
+                                </span>
+                            ) : (
+                                <>
+                                    <span className={"d-none d-lg-block"}>
+                                        Next Match <CaretRightFill />
+                                    </span>
+                                    <span className={"d-block d-lg-none"}>
+                                        <CaretRightFill /> <CaretRightFill />
+                                    </span>
+                                </>
+                            )}
+                        </Button>
+                    )}
+                </Col>
+
+                {teamModals}
             </Row>
         </>
     );
