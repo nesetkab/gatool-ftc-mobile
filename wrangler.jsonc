@@ -3,6 +3,8 @@
   "name": "gatool-ftc-mobile",
   "main": "worker/index.js",
   "compatibility_date": "2026-12-17",
+  "routes": [{ "pattern": "ga.nesetk.com", "custom_domain": true }],
+  "workers_dev": false,
   "assets": {
     "directory": "./build",
     "binding": "ASSETS",
