@@ -1004,9 +1004,76 @@
   margin: 0;
 }
 
-.is-phone .m-cheatsheet { overflow-x: auto; }
-.is-phone .m-cheatsheet > img { width: 1000px; max-width: none; }
-.is-phone .flashCards { overflow-x: hidden; }
+/* "Cheat sheet" has to stay on one line in a fifth of a 320px screen. */
+.m-tab { white-space: nowrap; }
+@media (max-width: 359px) {
+  .m-tabbar .m-tab { font-size: 0.6875rem; letter-spacing: -0.02em; }
+}
+
+/* Cheat sheet. The terms also show below the picture on tablets and laptops. */
+.m-cheats { padding-top: 10px; }
+.m-cheats-tabs { max-width: 420px; }
+
+.m-points,
+.m-terms,
+.m-cheats-source { text-align: left; }
+.m-points section,
+.m-terms section { padding-top: 14px; }
+
+.m-points h2,
+.m-terms h2 {
+  margin: 0 0 2px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.m-points dl,
+.m-terms dl { margin: 0; }
+.m-points dt,
+.m-points dd,
+.m-terms dt,
+.m-terms dd { margin: 0; }
+
+.m-points dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--m-line);
+}
+
+.m-points dt { font-weight: 400; }
+.m-points dd { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.m-points p,
+.m-cheats-source { margin: 8px 0 0; color: var(--m-quiet); font-size: 0.875rem; }
+.m-cheats-source { margin: 16px 0; }
+
+.m-terms section { break-inside: avoid; }
+.m-terms dl > div { padding: 7px 0; border-bottom: 1px solid var(--m-line); }
+.m-terms dt { font-weight: 700; }
+
+@media (min-width: 640px) {
+  .m-points,
+  .m-terms { columns: 2; column-gap: 32px; }
+  .m-points section { break-inside: avoid; }
+}
+
+.m-map {
+  display: block;
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 180px);
+  margin: 12px auto 0;
+}
+.m-map text { fill: currentColor; font-size: 12px; font-weight: 600; }
+.m-map .on-color { fill: #ffffff; }
+.m-map .floor { fill: var(--m-chrome); stroke: var(--m-quiet); stroke-width: 1.5; }
+.m-map .tile { fill: none; stroke: var(--m-line); }
+.m-map .red { fill: var(--m-red); }
+.m-map .blue { fill: var(--m-blue); }
+.m-map .red-tint { fill: var(--m-red-tint); }
+.m-map .blue-tint { fill: var(--m-blue-tint); }
+.m-map .flower { fill: #f2b705; stroke: #15171b; stroke-width: 1.5; }
 
 .is-phone .foulButtons,
 .is-phone .awardsButton .btn { min-height: 44px; font-size: 0.9375rem; }

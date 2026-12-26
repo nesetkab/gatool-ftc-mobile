@@ -108,7 +108,6 @@ export default defineConfig({
           if (seg("lodash") || seg("lodash-es")) return "vendor-lodash";
           if (seg("moment")) return "vendor-moment";
           if (seg("marked")) return "vendor-marked";
-          if (seg("react-quizlet-flashcard")) return "vendor-flashcard";
           if (
             seg("react") ||
             seg("react-dom") ||

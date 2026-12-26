@@ -8,16 +8,10 @@ vi.mock("../contextProviders/AuthClientContext", () => ({
   apiBaseUrl: "https://api.gatool.org/v3/",
   UseAuthClient: () => [{}],
 }));
-vi.mock("react-quizlet-flashcard", () => ({
-  FlashcardArray: ({ deck }) => (
-    <div data-testid="flashcard-array">
-      {deck?.length ?? 0} cards
-      {deck?.map((card, index) => <div key={index}>{card.front.html}{card.back.html}</div>)}
-    </div>
-  ),
-}));
+vi.mock("../hooks/useIsPhone", () => ({ default: vi.fn(() => false) }));
 
 import { useEventData } from "contexts/EventDataContext";
+import useIsPhone from "../hooks/useIsPhone";
 
 function setupMocks(overrides = {}) {
   useEventData.mockReturnValue({
@@ -94,63 +88,6 @@ describe("CheatsheetPage", () => {
     expect(screen.queryByRole("button", { name: "Match Replay" })).not.toBeInTheDocument();
   });
 
-  it("renders flashcards when teams and community updates are available", () => {
-    render(<CheatsheetPage />);
-    expect(screen.queryByRole("button", { name: "Match Replay" })).not.toBeInTheDocument();
-    expect(screen.getByTestId("flashcard-array")).toHaveTextContent("1 cards");
-    expect(
-      screen.getByText(/helpful flash cards you can use/i)
-    ).toBeInTheDocument();
-  });
-
-  it.each(["FTCOnline", "FTCLocal"])("places the avatar above the team name in %s flash cards", (value) => {
-    setupMocks({ ftcMode: { value } });
-    const { container } = render(<CheatsheetPage />);
-    const avatar = container.querySelector(".team-avatar.team-254");
-    const teamName = screen.getByText("Local Poofs");
-
-    expect(avatar).toBeInTheDocument();
-    expect(avatar.nextElementSibling.tagName).toBe("BR");
-    expect(avatar.nextElementSibling.nextElementSibling).toBe(teamName);
-  });
-
-  it.each(["FTCOnline", "FTCLocal"])("shows the season's FTC robot GIF in %s mode", (value) => {
-    setupMocks({ ftcMode: { value }, selectedYear: { value: "2025" } });
-    render(<CheatsheetPage />);
-    expect(screen.getByAltText("Team 254 robot")).toHaveAttribute(
-      "src",
-      "https://ftcvideos.org/robot/2025/254.gif"
-    );
-    expect(screen.getByTestId("flashcard-array")).toHaveTextContent("254");
-  });
-
-  it("hides an unavailable FTC robot GIF without hiding the team number", () => {
-    setupMocks({ ftcMode: { value: "FTCOnline" } });
-    render(<CheatsheetPage />);
-    const image = screen.getByAltText("Team 254 robot");
-
-    fireEvent.error(image);
-
-    expect(image).not.toBeVisible();
-    expect(screen.getByText("254")).toBeVisible();
-    expect(fetch).not.toHaveBeenCalled();
-  });
-
-  it("keeps FRC robot photos and FIRST Global flags instead of FTC GIFs", () => {
-    setupMocks({ robotImages: [{ teamNumber: 254, imageUrl: "https://example.com/robot.jpg" }] });
-    const { container, rerender } = render(<CheatsheetPage />);
-    expect(container.querySelector('img[src="https://example.com/robot.jpg"]')).toBeInTheDocument();
-
-    setupMocks({
-      ftcMode: { value: "FIRSTGlobal" },
-      teamList: { teams: [{ teamNumber: 254, displayTeamNumber: "USA", countryCode: "US" }] },
-    });
-    rerender(<CheatsheetPage />);
-    expect(screen.getAllByAltText("US")).toHaveLength(2);
-    expect(container.querySelector('img[src*="ftcvideos.org"]')).not.toBeInTheDocument();
-    expect(container.querySelector('img[src="https://example.com/robot.jpg"]')).not.toBeInTheDocument();
-  });
-
   it("downloads the cheat sheet PDF via fetch", async () => {
     render(<CheatsheetPage />);
     fireEvent.click(screen.getByText("Download the Cheat Sheet"));
@@ -159,13 +96,25 @@ describe("CheatsheetPage", () => {
     );
   });
 
-  it("shows both identifiers on extra-robot flashcards", () => {
-    setupMocks({
-      teamList: { teams: [{ teamNumber: 9984, nameShort: "Extra robot" }] },
-      communityUpdates: [],
-      remapNumberToString: (n) => n === 9984 ? "841B" : n,
-    });
+  it("explains the game words below the FTC picture", () => {
+    setupMocks({ ftcMode: { value: "FTCOnline" } });
     render(<CheatsheetPage />);
-    expect(screen.getByText("9984/841B")).toBeInTheDocument();
+    for (const word of ["Pollen", "Nectar", "Hive", "Flower", "Garden", "Surrogate"]) {
+      expect(screen.getByText(word, { selector: "dt" })).toBeInTheDocument();
+    }
+  });
+
+  it("is text instead of a wide picture on a phone", () => {
+    useIsPhone.mockReturnValue(true);
+    setupMocks({ ftcMode: { value: "FTCOnline" } });
+    render(<CheatsheetPage />);
+    expect(screen.queryByAltText("Cheatsheet")).not.toBeInTheDocument();
+    expect(screen.getByText("Pollinator 2: 7 tips")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Terms" }));
+    expect(screen.getByText(/Yellow ball/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Field" }));
+    expect(screen.getByRole("img", { name: /Field from above/ })).toBeInTheDocument();
+    expect(screen.getByText("Download the Cheat Sheet")).toBeInTheDocument();
+    useIsPhone.mockReturnValue(false);
   });
 });

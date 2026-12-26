@@ -95,7 +95,7 @@ export default function PhoneNavigation({
 
   const tabs = [
     { to: "/announce", label: "Announce", Icon: Megaphone, state: ready.announce },
-    { to: "/playbyplay", label: "Play", Icon: Speedometer, state: ready.announce },
+    { to: "/cheatsheet", label: "Cheat sheet", Icon: Eye },
     { to: "/schedule", label: "Schedule", Icon: Calendar3, state: ready.schedule },
     { to: "/ranks", label: "Ranks", Icon: SortNumericDown, state: ready.ranks },
   ];
@@ -110,13 +110,12 @@ export default function PhoneNavigation({
     },
     { to: "/awards", label: "Awards", Icon: Trophy, state: ready.teams },
     { to: "/stats", label: "Stats", Icon: Flag, state: ready.stats },
-    { to: "/cheatsheet", label: "Cheat sheet", Icon: Eye },
+    { to: "/playbyplay", label: "Play-by-play", Icon: Speedometer, state: ready.announce },
     { to: "/emcee", label: "Emcee numbers", Icon: Gift },
   ];
   const activeMore = more.find((page) => page.to === pathname);
   const pageName =
     activeMore?.label ??
-    { "/playbyplay": "Play-by-play" }[pathname] ??
     tabs.find((tab) => tab.to === pathname)?.label;
   // Nothing is loaded before an event is picked, so warning dots would be noise.
   const stateOf = (page) => (selectedEvent ? page.state : null);

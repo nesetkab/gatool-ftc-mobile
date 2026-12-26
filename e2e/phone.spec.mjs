@@ -26,7 +26,7 @@ test("announces a match and moves to the next one", async ({ page }) => {
 
 test("fits all four robots on one play-by-play screen", async ({ page }) => {
   await openEvent(page);
-  await tab(page, "Play");
+  await more(page, "Play-by-play");
   await expect(page.locator(".m-robot")).toHaveCount(4);
   // Match 27 is late enough to have the extra "RP to climb" row.
   for (const match of ["1", "27"]) {
