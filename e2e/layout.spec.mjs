@@ -160,7 +160,7 @@ test("no page scrolls sideways or hides its main action", async ({ page }) => {
   await expect(page.locator(".gatool-playoff-bracket")).toBeVisible();
 
   await more(page, "Stats");
-  await expect(page.locator(".m-record")).toHaveCount(2);
+  await expect(page.locator(".m-record")).toHaveCount(10);
   await fits("Stats");
 });
 
@@ -202,4 +202,55 @@ test("a page opens at the top, and where it was left the second time", async ({ 
   expect(await scrollTop()).toBe(0);
   await tab(page, "Schedule");
   await expect.poll(scrollTop).toBe(900);
+});
+
+test("cards have even gaps and edges, and nothing shows through the timer", async ({ page }) => {
+  await openEvent(page);
+  const cards = page.locator(".m-alliance > .m-team, main .m-card");
+  await expect(page.getByRole("heading", { name: "High scores" })).toBeAttached();
+  const boxes = await cards.evaluateAll((all) => all.map((card) => card.getBoundingClientRect()).map(({ left, right, top, bottom }) => ({ left, right, top, bottom })));
+  const { width } = page.viewportSize();
+  for (const { left, right } of boxes) {
+    expect(left).toBeCloseTo(12, 0);
+    expect(width - right).toBeCloseTo(12, 0);
+  }
+  boxes.slice(1).forEach(({ top }, index) => expect(top - boxes[index].bottom).toBeGreaterThanOrEqual(8));
+
+  const box = await page.locator(".m-countdown").boundingBox();
+  await page.mouse.move(box.x + 40, box.y + 10);
+  await page.mouse.down();
+  await expect(page.getByText("Let go to start", { exact: true })).toBeVisible();
+  await page.mouse.up();
+  await page.locator("main").evaluate((main) => main.scrollTo(0, 500));
+  await page.getByRole("button", { name: "Stop the timer" }).click();
+  const band = page.locator(".m-countdown-band");
+  await expect(band).toBeInViewport();
+  const { left, right, color, page: behind } = await band.evaluate((element) => {
+    const { left, right } = element.getBoundingClientRect();
+    const paint = (each) => getComputedStyle(each).backgroundColor;
+    return { left, right, color: paint(element), page: paint(document.querySelector("main")) };
+  });
+  expect(color).toBe(behind);
+  expect(color).not.toContain("rgba");
+  expect([left, right]).toEqual([0, width]);
+});
+
+for (const name of ["Playoffs", "Stats", "Teams"]) {
+  test(`${name} keeps off the edges of the screen`, async ({ page }) => {
+    await openEvent(page);
+    await more(page, name);
+    const rows = page.locator(".m-list > *");
+    await expect(rows.first()).toBeVisible();
+    const lefts = await page.locator(".m-list").evaluate((list) => [list.getBoundingClientRect().left + parseFloat(getComputedStyle(list).paddingLeft), innerWidth - list.getBoundingClientRect().right + parseFloat(getComputedStyle(list).paddingRight)]);
+    lefts.forEach((gap) => expect(gap).toBeGreaterThanOrEqual(12));
+  });
+}
+
+test("the end of announce is not hidden by the match bar", async ({ page }) => {
+  await openEvent(page);
+  await expect(page.locator("main .m-record").last()).toBeAttached();
+  await page.locator("main").evaluate((main) => main.scrollTo(0, main.scrollHeight));
+  const bottomOf = async (locator) => { const { y, height } = await locator.boundingBox(); return y + height; };
+  const bar = await page.locator(".m-matchbar").boundingBox();
+  expect(await bottomOf(page.locator("main .m-card").last())).toBeLessThanOrEqual(bar.y);
 });

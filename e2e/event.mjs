@@ -17,6 +17,8 @@ const answers = {
   [`${year}/communityUpdates/${code}`]: event.updates,
   [`${year}/queryAwards`]: event.awards,
   [`${year}/leagues`]: { leagues: [] },
+  [`${year}/highscores`]: event.worldHighScores,
+  [`${year}/highscores/region/USUT`]: event.regionHighScores,
   ...Object.fromEntries(
     Object.entries(event.seasons).map(([number, season]) => [`${year}/ftcscout/events/${number}`, season])
   ),

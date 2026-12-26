@@ -25,7 +25,7 @@ const { events } = await get("events");
 const event = events.find((entry) => entry.code === code);
 if (!event) throw new Error(`No event ${code} in ${year}`);
 
-const [teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, updates] =
+const [teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, updates, worldHighScores, regionHighScores] =
   await Promise.all([
     get(`teams?eventCode=${code}`),
     get(`rankings/${code}`),
@@ -36,6 +36,8 @@ const [teams, rankings, alliances, qual, playoff, qualScores, playoffScores, qui
     get(`scores/${code}/playoff`),
     get(`ftcscout/events/${code}/quick-stats`),
     get(`communityUpdates/${code}`),
+    get("highscores"),
+    get(`highscores/region/${event.regionCode}`),
   ]);
 const teamNumbers = teams.teams.map((team) => team.teamNumber);
 const awards = await get("queryAwards", {
@@ -52,7 +54,7 @@ const fixture = {
   year,
   code,
   events: { events: events.filter((entry) => entry.regionCode === event.regionCode) },
-  teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, seasons, awards,
+  teams, rankings, alliances, qual, playoff, qualScores, playoffScores, quickStats, seasons, awards, worldHighScores, regionHighScores,
   // Community notes are written by volunteers about real teams, so leave them out.
   updates: updates.map((row) => ({ teamNumber: row.teamNumber })),
 };

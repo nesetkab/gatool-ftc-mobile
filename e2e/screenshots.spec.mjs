@@ -13,6 +13,13 @@ for (const colorScheme of ["light", "dark"]) {
     await page.emulateMedia({ colorScheme });
     await openEvent(page);
     await save(page, `${colorScheme}-announce`);
+    await page.locator("main").evaluate((main) => main.scrollTo(0, main.scrollHeight));
+    await save(page, `${colorScheme}-records`);
+    await page.getByRole("button", { name: "Announce Card" }).click();
+    await page.waitForTimeout(400);
+    await save(page, `${colorScheme}-card`);
+    await page.getByRole("button", { name: "Cancel" }).click();
+    await page.waitForTimeout(400);
     await page.getByLabel("Jump to match").selectOption("27");
     await page.getByRole("button", { name: "Glance" }).click();
     await page.waitForTimeout(300);
