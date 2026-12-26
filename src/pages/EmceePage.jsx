@@ -5,6 +5,9 @@ import { useHotkeys } from "react-hotkeys-hook";
 import { useSwipeable } from "react-swipeable";
 import useWindowDimensions from "hooks/UseWindowDimensions";
 import EmceeClock from "components/EmceeClock";
+import { PhoneMatchBar, PhoneMatchHeader } from "../components/mobile/PhoneMatchControls";
+import { matchHasPostedResult } from "../utils/playoffReserveEdits";
+import useIsPhone from "../hooks/useIsPhone";
 import moment from "moment";
 import { matchClassesBase } from "data/matchClasses";
 import { useSettings } from "../contexts/SettingsContext";
@@ -25,7 +28,8 @@ function EmceePage() {
     ftcMode,
     remapNumberToString,
   } = useEventData();
-  const { nextMatch, previousMatch, getSchedule } = useEventActions();
+  const { nextMatch, previousMatch, getSchedule, setMatchFromMenu } = useEventActions();
+  const isPhone = useIsPhone();
   const { reverseEmcee, hidePracticeSchedule, usePullDownToUpdate, useSwipe, nonStandardPlayoffs } =
     useSettings();
   const { height, width } = useWindowDimensions();
@@ -836,8 +840,37 @@ function EmceePage() {
   const smallScreen = width * height <= 786500 ? "Small" : "";
   const portrait = width > height && smallScreen === "Small" ? "Landscape" : "";
 
+  // Phones show blue on the left on every page, unless the setting swaps it.
+  const blueOnLeft = isPhone ? !reverseEmcee : reverseEmcee;
+  const phoneSides = blueOnLeft ? ["blue", "red"] : ["red", "blue"];
+
+  const clock = isPhone ? (
+    <PhoneMatchHeader
+      matchDetails={matchDetails}
+      inPlayoffs={inPlayoffs}
+      ftcMode={ftcMode}
+      actions={[]}
+      blueFirst={blueOnLeft}
+    />
+  ) : (
+    <EmceeClock matchDetails={matchDetails} />
+  );
+
   return (
-    <Container fluid>
+    <Container fluid className={isPhone ? "m-emcee" : undefined}>
+      {isPhone && selectedEvent && schedule?.length > 0 && (
+        <PhoneMatchBar
+          matchMenu={schedule.map((match, index) => ({
+            value: index + 1,
+            label: match.description ?? `Match ${index + 1}`,
+            matchCompleted: matchHasPostedResult(match),
+          }))}
+          currentMatch={currentMatch}
+          onPick={setMatchFromMenu}
+          onPrevious={previousMatch}
+          onNext={nextMatch}
+        />
+      )}
       {!selectedEvent && (
         <div>
           <Alert variant="warning" className="gatool-awaiting-message">
@@ -861,7 +894,7 @@ function EmceePage() {
           {...swipeHandlers}
           style={{ textAlign: "center", padding: "7px" }}
         >
-          <EmceeClock matchDetails={matchDetails} />
+          {clock}
           <div className={`davidPriceQuals`}>
             {schedule[currentMatch - 1]?.matchNumber}
           </div>
@@ -870,8 +903,8 @@ function EmceePage() {
       {selectedEvent && schedule?.length > 0 && inPlayoffs && (
         <>
           <Container fluid {...swipeHandlers}>
-            <EmceeClock matchDetails={matchDetails} />
-            <Row>
+            {clock}
+            {!isPhone && <Row>
               <Col
                 className={`davidPriceDetail${smallScreen}${portrait}`}
                 xs={12}
@@ -882,8 +915,24 @@ function EmceePage() {
                   "(Round ",
                 ) || ""}
               </Col>
-            </Row>
-            {!reverseEmcee && (
+            </Row>}
+            {isPhone && (
+              <div className="m-emcee-sides">
+                {phoneSides.map((color) => {
+                  const { shortName, captain } = allianceName(schedule[currentMatch - 1]?.matchNumber, color);
+                  return (
+                    <div key={color} className={`m-emcee-side m-emcee-side--${color}`}>
+                      <div className="davidPrice">{shortName}</div>
+                      <div className="m-emcee-captain">{captain}</div>
+                      <div className="m-emcee-from">
+                        {playoffMatchNumber <= 13 && !isDaVinci && getLostToText(playoffMatchNumber, color)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {!isPhone && !reverseEmcee && (
               <Row>
                 {playoffMatchNumber <= 13 && !isDaVinci && (
                   <Col
@@ -948,7 +997,7 @@ function EmceePage() {
               </Row>
             )}
 
-            {reverseEmcee && (
+            {!isPhone && reverseEmcee && (
               <Row>
                 {playoffMatchNumber <= 13 && !isDaVinci && (
                   <Col

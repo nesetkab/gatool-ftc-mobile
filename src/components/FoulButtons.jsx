@@ -14,6 +14,8 @@ import { commonFouls } from "../data/fouls";
 import { commonFoulsFTC } from "../data/foulsFTC";
 import { commonFoulsFirstGlobal } from "../data/foulsFirstGlobal";
 import { isFirstGlobalMode } from "../utils/programConstants";
+import useIsPhone from "../hooks/useIsPhone";
+import FoulRows from "./mobile/FoulRows";
 import { getPlayByPlayDisplayOrder } from "../utils/playByPlayDisplayOrder";
 
 function violationText(node) {
@@ -263,6 +265,7 @@ function FoulButtons({
   const [foulFirst, setFoulFirst] = useState(false);
   const { disableScope, enableScope } = useHotkeysContext();
 
+  const isPhone = useIsPhone();
   const firstGlobalMode = isFirstGlobalMode(ftcMode);
   const foulData = getFoulData(ftcMode, firstGlobalMode);
 
@@ -334,14 +337,18 @@ function FoulButtons({
           marginTop: "10px",
         }}
       >
-        <Button
-          className="foulButtons"
-          size="lg"
-          onClick={announceFoul}
-        >
-          Announce Card
-        </Button>
-        <FoulList foulData={foulData} handleShow={handleShow} />
+        {!(isPhone && renderAnnouncementActions) && (
+          <Button
+            className="foulButtons"
+            size="lg"
+            onClick={announceFoul}
+          >
+            Announce Card
+          </Button>
+        )}
+        {isPhone
+          ? <FoulRows fouls={foulData} onPick={handleShow} />
+          : <FoulList foulData={foulData} handleShow={handleShow} />}
 
         {!firstGlobalMode && (
           <Button

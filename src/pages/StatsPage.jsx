@@ -1,5 +1,7 @@
 import { Alert, Container, Row, Col } from "react-bootstrap";
 import StatsMatch from "../components/StatsMatch";
+import PhoneStats from "../components/mobile/PhoneStats";
+import useIsPhone from "../hooks/useIsPhone";
 import _ from "lodash";
 import { useState } from "react";
 import { useEventData } from "contexts/EventDataContext";
@@ -15,7 +17,8 @@ function StatsPage({
   ftcLeagues,
   frcDistrictHighScores,
 }) {
-  const { selectedEvent, eventLabel, selectedYear, ftcMode } = useEventData();
+  const { selectedEvent, eventLabel, selectedYear, ftcMode, remapNumberToString } = useEventData();
+  const isPhone = useIsPhone();
   const firstGlobalMode = isFirstGlobalMode(ftcMode);
   const eventHighScores = !firstGlobalMode ||
     String(suppliedEventHighScores?.year) === String(selectedYear?.value)
@@ -41,6 +44,47 @@ function StatsPage({
   const ftcRegionOrLeagueScores = hasLeague && useLeagueHighScores ? ftcLeagueHighScores : ftcRegionHighScores;
   const ftcRegionOrLeagueLabel = hasLeague && useLeagueHighScores ? ftcLeagueLabel : ftcRegionLabel;
   const ftcRegionOrLeagueHeaderBg = hasLeague && useLeagueHighScores ? "#eff9ee" : "#fff5ce";
+
+  if (isPhone && selectedEvent && hasAnyStats) {
+    const area = isFTC ? ftcRegionOrLeagueScores : frcDistrictHighScores;
+    const sections = [
+      {
+        title: firstGlobalMode ? `FIRST Global ${selectedYear?.value}, all field sets` : "This event",
+        highscores: eventHighScores?.highscores,
+      },
+      !firstGlobalMode && area && {
+        title: `${isFTC ? ftcRegionOrLeagueLabel : eventDistrict?.label ?? "District"} ${area.year ?? ""}`.trim(),
+        highscores: area.highscores,
+        actions: hasLeague && (
+          <div className="m-segments" role="group" aria-label="Region or league">
+            {[[false, "Region"], [true, "League"]].map(([value, label]) => (
+              <button key={label} type="button" aria-pressed={useLeagueHighScores === value} onClick={() => setUseLeagueHighScores(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+        ),
+      },
+      !firstGlobalMode && worldStats && {
+        title: `World ${worldStats.year ?? ""}`.trim(),
+        highscores: worldStats.highscores,
+        prefix: selectedYear?.value,
+      },
+    ].filter(Boolean);
+    const eventName = (name) => {
+      const shown = eventNamesCY?.[name] ?? name;
+      return shown === eventLabel ? "" : shown;
+    };
+    const formatTeams = (raw) =>
+      String(raw ?? "")
+        .split(/[\s,]+/)
+        .filter(Boolean)
+        .map((team) => (firstGlobalMode ? remapNumberToString(Number(team)) : team))
+        .join(", ");
+    return (
+      <PhoneStats sections={sections.map((section) => ({ ...section, eventName }))} formatTeams={formatTeams} />
+    );
+  }
 
   return (
     <Container fluid>

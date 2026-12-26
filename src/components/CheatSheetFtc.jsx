@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { commonFoulsFTC } from "../data/foulsFTC";
+import FoulRows from "./mobile/FoulRows";
 import { checkedThrough, manualUrl, scoring, terms } from "../data/biobuzz";
 
 function Sections({ sections, className }) {
@@ -80,6 +82,7 @@ function FieldMap() {
 
 const panels = {
   Scoring: () => <Sections sections={scoring} className="m-points" />,
+  Fouls: () => <FoulRows fouls={commonFoulsFTC} />,
   Terms: GameTerms,
   Field: FieldMap,
 };

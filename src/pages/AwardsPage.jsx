@@ -7,6 +7,9 @@ import useWindowDimensions from "hooks/UseWindowDimensions";
 import { useEventData } from "contexts/EventDataContext";
 import { orderByTeamNumber } from "../utils/teamNumberSort";
 import { formatTeamNumber } from "../utils/teamNumberDisplay";
+import { teamField } from "../utils/teamFacts";
+import AwardTeams from "../components/mobile/AwardTeams";
+import useIsPhone from "../hooks/useIsPhone";
 
 
 
@@ -25,6 +28,7 @@ function AwardsPage() {
     }, [communityUpdates]);
 
     const { width } = useWindowDimensions();
+    const isPhone = useIsPhone();
 
     const colCount = width > 1040 ? 6 :
         width > 850 ? 5 :
@@ -81,7 +85,8 @@ function AwardsPage() {
         ? sortedTeams.filter((team) => firstGlobalMode
             ? [team?.nameFull, team?.country, team?.countryCode]
                 .some(value => String(value || "").toLowerCase().includes(teamFilter.toLowerCase()))
-            : teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.trim().toUpperCase())))
+            : teamIdentifiers(team).some((identifier) => identifier.startsWith(teamFilter.trim().toUpperCase())) ||
+                (isPhone && teamField(team, "nameShort").toLowerCase().includes(teamFilter.trim().toLowerCase())))
         : [];
     const isExactFilterMatch = (team) => teamIdentifiers(team).includes(teamFilter.trim().toUpperCase());
     const singleFilterMatch = matchingTeams.length === 1;
@@ -93,8 +98,9 @@ function AwardsPage() {
         disableScope('formEnter');
     }
 
-    const handleShow = (e) => {
-        var team = JSON.parse(e.currentTarget.value);
+    const handleShow = (e) => showTeam(JSON.parse(e.currentTarget.value));
+
+    const showTeam = (team) => {
         // @ts-ignore
         document.getElementById("filterControl").value = "";
         setTeamFilter("");
@@ -141,6 +147,17 @@ function AwardsPage() {
             {selectedEvent && teamList?.teams.length > 0 &&
                 <Container fluid>
                     <h4 className="m-page-title">{eventLabel}</h4>
+                    {isPhone ? (
+                        <AwardTeams
+                            teams={teamFilter ? matchingTeams : sortedTeams}
+                            search={teamFilter}
+                            onSearch={filterTeams}
+                            onSubmit={handleFilterSelect}
+                            onPick={showTeam}
+                            placeholder={firstGlobalMode ? "Search countries" : "Search number or name"}
+                            remapNumberToString={remapNumberToString}
+                        />
+                    ) : <>
                     <p>When it's time for Awards, simply tap a team when their number is called, announce the team, and click <b>Congratulations.</b></p>
                     <div>
                         <Form onSubmit={handleFilterSelect}>
@@ -161,6 +178,7 @@ function AwardsPage() {
                         </Col> : null)
                     })}
                     </Row>
+                    </>}
                     {awardTeam && <Modal centered={true} show={show} onHide={handleClose}>
                         <Modal.Header className={"allianceChoice"} closeVariant={"white"} closeButton>
                             <Modal.Title className={"success"}>Awards Announcement</Modal.Title>

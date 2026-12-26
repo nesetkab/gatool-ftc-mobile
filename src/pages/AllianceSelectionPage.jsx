@@ -7,9 +7,11 @@ import SixAllianceBracket from "components/SixAllianceBracket";
 import DaVinciTournamentBracket from "components/DaVinciTournamentBracket";
 import TwoAllianceBracket from "components/TwollianceBracket";
 import moment from "moment/moment";
+import PlayoffList from "../components/mobile/PlayoffList";
+import useIsPhone from "../hooks/useIsPhone";
 import AllianceSelection from "../components/AllianceSelection";
 import { playoffOverrideMenuFTC, playoffOverrideMenuOffseason } from "../data/appConfig";
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Switch from "react-switch";
 import { useHotkeysContext, useHotkeys } from "react-hotkeys-hook";
 import _ from "lodash";
@@ -31,9 +33,9 @@ function AllianceSelectionPage({
   qualsLength,
 }) {
   const { selectedEvent, selectedYear, qualSchedule, playoffSchedule, offlinePlayoffSchedule, alliances, rankings, teamList, allianceCount, communityUpdates, practiceSchedule, currentMatch, eventLabel, ftcMode, firstGlobalMode, remapNumberToString, remapStringToNumber } = useEventData();
-  const { getRanks, loadEvent, nextMatch, previousMatch, getSchedule } = useEventActions();
+  const { getRanks, loadEvent, nextMatch, previousMatch, getSchedule, setMatchFromMenu } = useEventActions();
     const { timeFormat, useSwipe, usePullDownToUpdate, useFourTeamAlliances, setUseFourTeamAlliances, useScrollMemory, rankingsOverride,
-        playoffCountOverride, setPlayoffCountOverride, allianceSelectionRoundOrder, setAllianceSelectionRoundOrder, nonStandardPlayoffs } = useSettings();
+        hidePracticeSchedule, playoffCountOverride, setPlayoffCountOverride, allianceSelectionRoundOrder, setAllianceSelectionRoundOrder, nonStandardPlayoffs } = useSettings();
     /**
      * This function finds a team by their station assignment
      * @param teams the array of team objects
@@ -45,6 +47,15 @@ function AllianceSelectionPage({
         const team = teams.find((t) => t?.station?.toLowerCase() === station?.toLowerCase());
         return team?.teamNumber || null;
     };
+
+    const isPhone = useIsPhone();
+    const [playoffView, setPlayoffView] = useState("list");
+    const phonePlayoffs = !!(isPhone && selectedEvent && playoffs && !nonStandardPlayoffs);
+    const showBracket = playoffs && !(phonePlayoffs && playoffView === "list");
+    const schedules = useMemo(
+        () => ({ practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode }),
+        [practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode]
+    );
 
     const [overrideAllianceSelection, setOverrideAllianceSelection] = useState(false);
     const [resetAllianceSelection, setResetAllianceSelection] = useState(false);
@@ -311,19 +322,39 @@ function AllianceSelectionPage({
                     </Col>
                 </Row>
             )}
-            {selectedEvent && (alliancesCount === 8) && playoffs && !nonStandardPlayoffs && !firstGlobalMode &&
+            {phonePlayoffs && (
+                <div className="m-page">
+                    <div className="m-toolbar">
+                        <div className="m-segments" role="group" aria-label="Playoffs view">
+                            {[["list", "List"], ["bracket", "Bracket"]].map(([value, label]) => (
+                                <button key={value} type="button" aria-pressed={playoffView === value} onClick={() => setPlayoffView(value)}>{label}</button>
+                            ))}
+                        </div>
+                    </div>
+                    {playoffView === "list" && (
+                        <PlayoffList
+                            schedules={schedules}
+                            alliances={alliances}
+                            teams={teamList?.teams ?? []}
+                            onAnnounce={setMatchFromMenu}
+                            remapNumberToString={remapNumberToString}
+                        />
+                    )}
+                </div>
+            )}
+            {selectedEvent && (alliancesCount === 8) && showBracket && !nonStandardPlayoffs && !firstGlobalMode &&
                 <Bracket offlinePlayoffSchedule={offlinePlayoffSchedule} setOfflinePlayoffSchedule={setOfflinePlayoffSchedule} currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} usePullDownToUpdate={usePullDownToUpdate} useSwipe={useSwipe} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} alliances={alliances} remapNumberToString={remapNumberToString} />}
-            {selectedEvent && (alliancesCount === 8) && playoffs && !nonStandardPlayoffs && firstGlobalMode &&
+            {selectedEvent && (alliancesCount === 8) && showBracket && !nonStandardPlayoffs && firstGlobalMode &&
                 <DaVinciTournamentBracket offlinePlayoffSchedule={offlinePlayoffSchedule} currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} usePullDownToUpdate={usePullDownToUpdate} useSwipe={useSwipe} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} alliances={alliances} remapNumberToString={remapNumberToString} />}
-            {selectedEvent && (alliancesCount === 6) && playoffs && !nonStandardPlayoffs && selectedEvent?.value?.code === "FTCCMP1" &&
+            {selectedEvent && (alliancesCount === 6) && showBracket && !nonStandardPlayoffs && selectedEvent?.value?.code === "FTCCMP1" &&
                 <DaVinciTournamentBracket offlinePlayoffSchedule={offlinePlayoffSchedule} currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} usePullDownToUpdate={usePullDownToUpdate} useSwipe={useSwipe} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} alliances={alliances} remapNumberToString={remapNumberToString} />}
-            {selectedEvent && (alliancesCount === 6) && playoffs && !nonStandardPlayoffs && selectedEvent?.value?.code !== "FTCCMP1" &&
+            {selectedEvent && (alliancesCount === 6) && showBracket && !nonStandardPlayoffs && selectedEvent?.value?.code !== "FTCCMP1" &&
                 <SixAllianceBracket offlinePlayoffSchedule={offlinePlayoffSchedule} setOfflinePlayoffSchedule={setOfflinePlayoffSchedule} currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} usePullDownToUpdate={usePullDownToUpdate} useSwipe={useSwipe} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} alliances={alliances} remapNumberToString={remapNumberToString} />}
-            {selectedEvent && (alliancesCount === 4) && playoffs && !isFtcStyleLayout && !nonStandardPlayoffs &&
+            {selectedEvent && (alliancesCount === 4) && showBracket && !isFtcStyleLayout && !nonStandardPlayoffs &&
                 <FourAllianceBracket currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} useSwipe={useSwipe} usePullDownToUpdate={usePullDownToUpdate} offlinePlayoffSchedule={offlinePlayoffSchedule} setOfflinePlayoffSchedule={setOfflinePlayoffSchedule} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} />}
-            {selectedEvent && (alliancesCount === 4) && playoffs && isFtcStyleLayout && !nonStandardPlayoffs &&
+            {selectedEvent && (alliancesCount === 4) && showBracket && isFtcStyleLayout && !nonStandardPlayoffs &&
                 <FourAllianceBracketFTC currentMatch={currentMatch} qualsLength={qualsLength} nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} useSwipe={useSwipe} usePullDownToUpdate={usePullDownToUpdate} offlinePlayoffSchedule={offlinePlayoffSchedule} setOfflinePlayoffSchedule={setOfflinePlayoffSchedule} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} alliances={alliances} remapNumberToString={remapNumberToString} />}
-            {selectedEvent && (alliancesCount === 2) && playoffs && !nonStandardPlayoffs &&
+            {selectedEvent && (alliancesCount === 2) && showBracket && !nonStandardPlayoffs &&
                 <TwoAllianceBracket nextMatch={nextMatch} previousMatch={previousMatch} getSchedule={getSchedule} useSwipe={useSwipe} usePullDownToUpdate={usePullDownToUpdate} eventLabel={eventLabel} ftcMode={ftcMode} matches={matches} allianceNumbers={allianceNumbers} allianceName={allianceName} matchScore={matchScore} matchWinner={matchWinner} />}
             <Modal centered={true} show={showRoundOrderModal} onHide={() => setShowRoundOrderModal(false)}>
                 <Modal.Header className={"allianceSelectionDecline"} closeVariant={"white"} closeButton>

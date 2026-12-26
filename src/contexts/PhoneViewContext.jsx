@@ -12,7 +12,7 @@ export const PhoneViewProvider = PhoneViewContext.Provider;
 export const usePhoneView = () => useContext(PhoneViewContext);
 
 // Focus hides the tab bar, so it may only work where the header can turn it off.
-const focusPages = ["/announce", "/playbyplay"];
+const focusPages = ["/announce", "/playbyplay", "/emcee"];
 export const canFocus = (pathname) => focusPages.includes(pathname);
 
 /**

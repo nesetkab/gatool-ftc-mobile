@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import { isSafari, isChrome, fullBrowserVersion, browserVersion, isIOS, osVersion, browserName, isDesktop, isTablet, isMobile } from "react-device-detect";
 import { playoffOverrideMenu, playoffOverrideMenuFTC, playoffOverrideMenuOffseason } from "data/appConfig";
 import useIsPhone from "../hooks/useIsPhone";
+import Fold, { SettingRows } from "../components/mobile/Fold";
 import { useSettings } from "contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
 import { useEventActions } from "contexts/EventActionsContext";
@@ -409,154 +410,32 @@ function SetupPage({
         return update.teamNumber
     })
 
-    return (
-        <Container fluid>
-            {!isOnline && <Row>
-                <Alert variant="danger"><b>You're offline. Only cached data is available. Some options may be unavailable. <br />Reconnect to the internet to choose a different event.</b></Alert>
-            </Row>}
-            {(ftcMode === null || !selectedYear) && <Row>
-                <Alert variant="danger" className="gatool-awaiting-message"><b>Awaiting event list - {ftcMode === null ? "please select a program" : "please select a season"}</b></Alert>
-            </Row>}
-            <Row className={firstGlobalMode ? "fgSetupPageMenus" : ftcMode ? "ftcSetupPageMenus" : "setupPageMenus"}>
-                <Col sm={2}>
-                    <b>Choose a program...</b><br /><Select classNamePrefix="gatool-rs" options={ftcModeOptions} value={ftcMode === false ? { label: "FRC", value: "FRC" } : ftcMode} onChange={handleFTCMode} placeholder="Select a program" isDisabled={false} />
-                </Col>
-                <Col sm={3}><b>Choose a year...</b><br /><Select classNamePrefix="gatool-rs" options={ftcMode === false ? supportedYears : (ftcMode?.value === "FIRSTGlobal" ? FGSupportedYears : (ftcMode ? FTCSupportedYears : []))} value={selectedYear} onChange={setSelectedYear} isDisabled={!isOnline || ftcMode === null} placeholder={ftcMode === null ? "Select program first" : "Select a year"} />
-                </Col>
-                <Col sm={7}>
-                    {eventList && <span><b>{isPhone ? "Choose" : "...then choose"} {ftcMode?.value === "FIRSTGlobal" ? "a field set" : "an event"}{isPhone ? "..." : "."}</b><br /><Select classNamePrefix="gatool-rs"
-                        options={filterEvents(eventList)}
-                        placeholder={ftcMode === null ? "Select program first" : !selectedYear ? "Select season first" : (eventList?.length > 0 ? "Select an event" : "Loading event list")}
-                        value={selectedEvent}
-                        onChange={handleEventSelection}
-                        getOptionValue={(option) => option?.value?.code}
-                        getOptionLabel={(option) => option?.label}
-                        classNames={{
-                            option: (optState) =>
-                                optState.data?.eventMenuTint === "offseasonAzure"
-                                    ? "gatool-event-option-offseason-azure"
-                                    : optState.data?.eventMenuTint === "offseason"
-                                      ? "gatool-event-option-offseason"
-                                      : "",
-                        }}
-                        styles={{
-                            // @ts-ignore
-                            option: (styles, { data, isSelected }) => {
-                                if (isSelected) {
-                                    return {
-                                        ...styles,
-                                        backgroundColor: "#2684FF",
-                                        color: "white",
-                                        fontWeight: "bold",
-                                    };
-                                }
-                                if (data.eventMenuTint) {
-                                    return { ...styles, fontWeight: "normal" };
-                                }
-                                return {
-                                    ...styles,
-                                    backgroundColor: data.color || styles.backgroundColor,
-                                    color: data.color ? "black" : styles.color,
-                                    fontWeight: "normal",
-                                };
-                            },
-                            // @ts-ignore
-                            singleValue: (styles, { data }) => {
-                                if (data.eventMenuTint === "offseasonAzure") {
-                                    return {
-                                        ...styles,
-                                        backgroundColor: appearanceDark
-                                            ? "rgba(37, 99, 235, 0.42)"
-                                            : "rgba(191, 219, 254, 0.9)",
-                                        color: appearanceDark ? "#f1f5f9" : "#0c1929",
-                                        padding: "2px 6px",
-                                        borderRadius: "3px",
-                                    };
-                                }
-                                if (data.eventMenuTint === "offseason") {
-                                    return {
-                                        ...styles,
-                                        backgroundColor: appearanceDark
-                                            ? "rgba(161, 98, 7, 0.5)"
-                                            : "rgba(254, 229, 165, 0.95)",
-                                        color: appearanceDark ? "#fffbeb" : "#3d2914",
-                                        padding: "2px 6px",
-                                        borderRadius: "3px",
-                                    };
-                                }
-                                return {
-                                    ...styles,
-                                    backgroundColor: data.color,
-                                    color: "black",
-                                    padding: "2px 6px",
-                                    borderRadius: "3px",
-                                };
-                            },
-                        }}
-                        isDisabled={!isOnline || ftcMode === null || !selectedYear} /></span>}
-                </Col>
-            </Row>
-            {eventList && !useFTCOffline && ftcMode?.value !== "FIRSTGlobal" && <Row className="setupPageFilters">
-                <Col sm={4}><b>Filter by event timeframe here...</b><br />
+    const setupLines = selectedEvent ? _.compact([
+        _.compact([selectedEvent.value.venue, _.compact([selectedEvent.value.city, selectedEvent.value.stateprov]).join(", ")]).join(", "),
+        _.compact([
+            selectedEvent.value.dateStart && moment(selectedEvent.value.dateStart).format("ddd, MMM D, YYYY"),
+            teamList?.teams?.length > 0 && `${teamList.teams.length} teams`,
+        ]).join(", "),
+    ]) : [];
+
+    const activeFilters = [timeFilter && timeFilter.value !== "all" ? timeFilter : null, ...(regionFilters || []), ...(eventFilters || [])].filter(Boolean).length;
+
+    const filterRow = eventList && !useFTCOffline && ftcMode?.value !== "FIRSTGlobal" && (
+            <Row className="setupPageFilters">
+                <Col sm={4}><b>{isPhone ? "Dates" : "Filter by event timeframe here..."}</b><br />
                     <Select classNamePrefix="gatool-rs" options={ftcMode ? filterTimeFTC : filterTime} value={timeFilter ? timeFilter : ftcMode ? filterTimeFTC[0] : filterTime[0]} onChange={setTimeFilter} isDisabled={!isOnline || ftcMode === null || !selectedYear} />
                 </Col>
-                {ftcMode && <Col sm={4}><b>Filter by Event Type or Region here...</b><br />
+                {ftcMode && <Col sm={4}><b>{isPhone ? "Type or region" : "Filter by Event Type or Region here..."}</b><br />
                     <Select classNamePrefix="gatool-rs" isMulti options={regionFiltersMenu} value={regionFilters} onChange={handleRegionFilters} isDisabled={!isOnline || ftcMode === null || !selectedYear} />
                 </Col>}
-                <Col sm={ftcMode ? 4 : 8}><b>Filter by  {ftcMode ? "League" : "event type or District"} here...</b><br />
+                <Col sm={ftcMode ? 4 : 8}><b>{isPhone ? (ftcMode ? "League" : "Type or district") : `Filter by ${ftcMode ? "League" : "event type or District"} here...`}</b><br />
                     <Select classNamePrefix="gatool-rs" isMulti options={ftcMode ? ftcFiltersMenu : filtersMenu} value={eventFilters} onChange={setEventFilters} isDisabled={!isOnline || ftcMode === null || !selectedYear} />
                 </Col>
-            </Row>}
-            {useFTCOffline && <Row className="ftcSetupPageMenus">
-                <Col><h4>You must configure gatool to use a local FTC server.<br />
-                    Please take the following steps:</h4>
-                    <div style={{ textAlign: "left" }}><ol>
-                        <li>Ensure that your browser is configured to use unsafe content.</li>
-                        <li>Enter the URL for the local FTC server</li>
-                        <li>Request API access, which your FTA must approve</li>
-                        <li>Once approved, verify API status</li>
-                        <li>Select your event from the menu above</li>
-                    </ol></div>
-                </Col>
-                <Col style={{ textAlign: "left" }}><Form>
-                    <Form.Group controlId="FTCServerURL">
-                        <Form.Label className={"formLabel"}><b>Server URL (usually in http://10.0.100.5 format)</b></Form.Label>
-                        <Form.Control type="text" placeholder={"usually in http://10.0.100.5 format"} value={FTCServerURL} onChange={(e) => setFTCServerURL(e.target.value)} />
-                    </Form.Group>
-                </Form>
-                    {!FTCKey?.key && !FTCKey?.active && FTCOfflineAvailable && <Button onClick={requestFTCKey}>Request API Access</Button>}
-                    {FTCKey?.key && FTCKey?.FTCServerURL !== FTCServerURL && FTCOfflineAvailable && <Button onClick={requestFTCKey}>Request new API Access</Button>}
-                    {FTCKey?.key && FTCKey?.FTCServerURL === FTCServerURL && !FTCKey?.active && FTCOfflineAvailable && <Button onClick={checkFTCKey}>Verify API Access</Button>}
-                    {FTCKey?.key && FTCKey?.FTCServerURL === FTCServerURL && FTCKey?.active && FTCOfflineAvailable && <><Button onClick={checkFTCKey} variant="success">API Access Granted!</Button>{FTCKey?.key ? <><br />{`Key: ${FTCKey?.key}`}</> : ""}</>}
-                    {!FTCOfflineAvailable && <Button onClick={getFTCOfflineStatus} variant={"danger"}>FTC Local Server unavailable. Click to check status.</Button>}
-                    <br /><br />
-                    {useFTCOffline && <table>
-                        <tbody>
-                            <tr className="UISettings">
-                                <td><Switch checked={manualOfflineMode === null ? false : manualOfflineMode} onChange={setManualOfflineMode} /></td>
-                                <td><b>I have no Internet connection on the FTC Local Server network.</b><br />Enable this when you're connected to the FTC Local Server network but don't have internet access.</td>
-                            </tr>
-                        </tbody>
-                    </table>}
-                </Col>
-            </Row>}
-            {!selectedEvent && <div>
-                <Alert variant="warning" className="gatool-awaiting-message">You need to select an event before you can see anything here. {isAuthenticated && <LogoutButton disabled={!isOnline} />}
-                    {!isAuthenticated && <LoginButton disabled={!isOnline} />}</Alert>
+            </Row>
+    );
 
-            </div>}
-            {systemBell !== JSON.stringify(systemMessage) &&
-                    <Row><NotificationBanner notification={systemMessage} systemBell={systemBell} setSystemBell={setSystemBell} />
-                    </Row>}
-            {selectedEvent && <div>
-                
-                <Row>
-                    <Button size="lg" onClick={getSchedule} variant="success" disabled={!isOnline}><b><ArrowClockwise /> Tap to refresh Schedule.</b> <br />Use after Alliance Selection to load Playoffs.</Button>
-                </Row>
-                <br />
-                <h4>{eventLabel}</h4>
-                <Row className="leftTable">
-                    <Col sm={4}>
+    const eventFacts = (
+        <>
                         <p><b>Event Code: </b>{selectedEvent?.value.code}</p>
                         {!selectedEvent?.value.type.includes("OffSeason") && !ftcMode && <p><b>Event Week: </b>{selectedEvent?.value.weekNumber}</p>}
                         {selectedEvent?.value.type === "Regional" && <p><b>Regional Event</b></p>}
@@ -574,6 +453,11 @@ function SetupPage({
                         {teamList?.teams.length > 0 && <p><b>Number of Competing teams: </b>{teamList?.teams.length}</p>}
                         {selectedEvent?.value.dateStart && <p><b>Event Start: </b>{moment(selectedEvent?.value.dateStart, 'YYYY-MM-DDTHH:mm:ss').format('ddd, MMM Do YYYY')}</p>}
                         {selectedEvent?.value.dateEnd && <p><b>Event End: </b>{moment(selectedEvent?.value.dateEnd, 'YYYY-MM-DDTHH:mm:ss').format('ddd, MMM Do YYYY')}</p>}
+        </>
+    );
+
+    const advancedSettings = (
+        <>
                         <Alert variant={"danger"}><b>ADVANCED EVENT SETTINGS:</b><br />If your event includes non-competing teams in the team list, indicate the number of non-competing teams here. <b>THIS IS A RARE CONDITION</b><Select classNamePrefix="gatool-rs" options={teamReducer} value={teamReduction ? teamReduction : teamReducer[0]} onChange={setTeamReduction} isDisabled={!teamList?.teamCountTotal} /><br />
                         {(selectedEvent?.value?.type === "OffSeason" || selectedEvent?.value?.type === "OffSeasonWithAzureSync") && <>
                                 <label style={{ display: "flex", alignItems: "center", gap: "10px", marginTop: "8px" }}>
@@ -602,47 +486,11 @@ function SetupPage({
                             </label></>
                                 }
                         </Alert>
-                        <div>
-                            {!ftcMode && (
-                                <img
-                                    style={{ width: "100%" }}
-                                    src={
-                                        appearanceDark
-                                            ? "/images/first_biocore_logo_frc_lockup_rgb.png"
-                                            : "/images/first_biocore_logo_frc_lockup_rgb.png"
-                                    }
-                                    alt="BIOCORE℠ presented by Haas Logo"
-                                />
-                            )}
-                            {ftcMode && ftcMode?.value === "FIRSTGlobal" && (
-                                <img
-                                    style={{ width: "100%" }}
-                                    src={
-                                        appearanceDark
-                                            ? "/images/FIRST-Global-2026-Logo.png"
-                                            : "/images/FIRST-Global-2026-Logo.png"
-                                    }
-                                    alt="FIRST Global Logo"
-                                />
-                            )}
-                            {ftcMode && ftcMode?.value !== "FIRSTGlobal" && (
-                                <img
-                                    style={{ width: "100%" }}
-                                    src={
-                                        appearanceDark
-                                            ? "/images/first_canopy_ftc_biobuzz_logo_vertical_rgb_onecolorreverse.png"
-                                            : "/images/first_canopy_ftc_biobuzz_logo_vertical_rgb_fullcolor.png"
-                                    }
-                                    alt="BIOBUZZ™ presented by RTX Logo"
-                                />
-                            )}
-                        </div>
-                    </Col>
-                    <Col sm={4}>
-                        {selectedEvent?.value.allianceCount === "EightAlliance" && <p><b>Playoff Type: </b>8 Alliance Playoffs</p>}
-                        {selectedEvent?.value.allianceCount === "SixAlliance" && <p><b>Playoff Type: </b>6 Alliance Playoffs</p>}
-                        {selectedEvent?.value.allianceCount === "FourAlliance" && <p><b>Playoff Type: </b>4 Alliance Playoff</p>}
-                        {selectedEvent?.value.allianceCount === "TwoAlliance" && <p><b>Playoff Type: </b>Best 2 out of 3 Playoff</p>}
+        </>
+    );
+
+    const lastUpdates = (
+        <>
                         {qualSchedule?.scheduleLastModified && <p><b>Quals Schedule last updated: </b><br />{moment(qualSchedule?.scheduleLastModified).format("ddd, MMM Do YYYY, " + timeFormat.value)}{qualSchedule?.dataSource && <> <span className="data-source-badge">via {qualSchedule.dataSource}</span></>}</p>}
                         {qualSchedule?.matchesLastModified && <p><b>Quals Results last updated: </b><br />{moment(qualSchedule?.matchesLastModified).format("ddd, MMM Do YYYY, " + timeFormat.value)}{qualSchedule?.dataSource && <> <span className="data-source-badge">via {qualSchedule.dataSource}</span></>}</p>}
                         {playoffSchedule?.scheduleLastModified && <p><b>Playoff Schedule last updated: </b><br />{moment(playoffSchedule?.scheduleLastModified).format("ddd, MMM Do YYYY, " + timeFormat.value)}{playoffSchedule?.dataSource && <> <span className="data-source-badge">via {playoffSchedule.dataSource}</span></>}</p>}
@@ -650,6 +498,11 @@ function SetupPage({
                         {teamList?.lastUpdate && <p><b>Team List last updated: </b><br />{moment(teamList?.lastUpdate).format("ddd, MMM Do YYYY, " + timeFormat.value)}{selectedEvent?.value?.type === "OffSeason" && <> <span className="data-source-badge">via TBA</span></>}</p>}
                         {rankings?.lastModified && <p><b>Rankings last updated: </b><br />{moment(rankings?.lastModified).format("ddd, MMM Do YYYY, " + timeFormat.value)}{rankings?.dataSource && <> <span className="data-source-badge">via {rankings.dataSource}</span></>}</p>}
                         {alliances?.lastUpdate && <p><b>Alliances last updated: </b><br />{moment(alliances?.lastUpdate).format("ddd, MMM Do YYYY, " + timeFormat.value)}{alliances?.dataSource && <> <span className="data-source-badge">via {alliances.dataSource}</span></>}</p>}
+        </>
+    );
+
+    const pendingUpdates = (
+        <>
                         {(canEdit && localUpdates.length > 0) &&
                             <Alert>
                                 <p><b>You have {localUpdates.length === 1 ? "an update for team" : "updates for teams"} {_.sortBy(updatedTeamList).join(", ")} that can be uploaded to gatool Cloud.</b></p>
@@ -661,6 +514,11 @@ function SetupPage({
                                 <b>FIRST Global team data is read-only for this account.</b>{localUpdates.length > 0 && <> Existing local updates cannot be uploaded without FIRST Global write access.</>}
                             </Alert>
                         }
+        </>
+    );
+
+    const eventTools = (
+        <>
                         <Alert variant={"warning"}>
                             <p><b>Update Team Data</b><br />
                                 You can refresh your community-sourced team data if it has changed on another device. <i><b>Know that we fetch all team data automatically when you load an event</b></i>, so you should not need this very often.</p>
@@ -686,17 +544,11 @@ function SetupPage({
                             <Link to="/dev">
                                 <Button variant="outline-danger" size="sm" onClick={() => { }} >Go to developer tools</Button>
                             </Link>}
+        </>
+    );
 
-
-
-                    </Col>
-                    <Col sm={4}>
-                        <table>
-                            <tbody>
-                                <tr onClick={() => { setShowTeamInfoSettings(!showTeamInfoSettings) }} className={"teamInfoSettings"}>
-                                    <td colSpan={2} style={{ fontSize: "1.25em" }}>{showTeamInfoSettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showTeamInfoSettings ? "Hide" : "Show"} Team Info Settings</b></td>
-                                </tr>
-                                {showTeamInfoSettings && <>
+    const teamInfoRows = (
+        <>
                                     <tr className={"teamInfoSettings"}>
                                         <td><Switch checked={showSponsors === null ? false : showSponsors} onChange={setShowSponsors} /></td>
                                         <td><b>Always show Sponsors on Announce </b></td>
@@ -750,11 +602,11 @@ function SetupPage({
                                             <label><b>How many months before we consider a team's data to be stale? The default is 6 months.</b><Select classNamePrefix="gatool-rs" options={monthsWarningMenu} value={monthsWarning ? monthsWarning : monthsWarningMenu[2]} onChange={setMonthsWarning} /></label>
                                         </td>
                                     </tr>
-                                </>}
-                                <tr onClick={() => { setShowStatsSettings(!showStatsSettings) }} className={"statsSettings"} >
-                                    <td style={{ fontSize: "1.25em" }} colSpan={2}>{showStatsSettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showStatsSettings ? "Hide" : "Show"} Event Statistics Settings</b></td>
-                                </tr>
-                                {showStatsSettings && <>
+        </>
+    );
+
+    const statsRows = (
+        <>
                                     {!ftcMode && <tr className={"statsSettings"}>
                                         <td>
                                             <Switch checked={showChampsStats === null ? false : showChampsStats} onChange={setShowChampsStats} />
@@ -811,11 +663,12 @@ function SetupPage({
                                             <b>Always show <b><i>event high score</i></b> on Announce and Play-By-Play</b>
                                         </td>
                                     </tr>
-                                </>}
-                                <tr onClick={() => { setShowUISettings(!showUISettings) }} className={"UISettings"} >
-                                    <td style={{ fontSize: "1.25em" }} colSpan={2}>{showUISettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showUISettings ? "Hide" : "Show"} User Interface Settings</b></td>
-                                </tr>
-                                {showUISettings && <><tr className={"UISettings"}>
+        </>
+    );
+
+    const uiRows = (
+        <>
+<tr className={"UISettings"}>
                                     <td>
                                         <Switch checked={_.isNull(showInspection) || _.isUndefined(showInspection) ? false : showInspection} onChange={setShowInspection} />
                                     </td>
@@ -1094,7 +947,11 @@ function SetupPage({
                                             )}
                                         </td>
                                     </tr>
-                                </>}
+        </>
+    );
+
+    const appearanceRows = (
+        <>
                                 <tr className="appearanceSettings">
                                     <td>
                                         <Switch checked={useOsTheme === true} onChange={setUseOsTheme} />
@@ -1113,6 +970,11 @@ function SetupPage({
                                         <i>Choose light or dark when “Use OS Dark/Light Theme” is off. Saved on this device; also syncs when Sync Event is enabled.</i>
                                     </td>
                                 </tr>
+        </>
+    );
+
+    const matchSourceRows = (
+        <>
                                 <tr>
                                     <td>
                                         <Switch checked={adHocMode === null ? false : adHocMode} onChange={setAdHocMode} />
@@ -1129,13 +991,253 @@ function SetupPage({
                                         <b>Use Cheesy Arena for match data. This is an escape hatch for offseason events that don't sync with FIRST or TBA. Please ensure that your device is on the same network as the Cheesy Arena field system.{useCheesyArena && <span style={{ color: "red" }}><br /><i>NOTE: you may need to tap Refresh Schedule above to fetch the initial data from Cheesy Arena.</i></span>}</b>
                                     </td>
                                 </tr>}
-                                <tr>
-                                    <td colSpan={2}>
+        </>
+    );
+
+    const reloadCode = (
+        <>
                                         <Alert variant={"warning"}><p><b>Reload cached gatool code</b><br />If you know that there are updates to gatool, but you are not seeing them here, you can reload the code. This will not remove any stored settings or team data. Your browser is {browserName} version {fullBrowserVersion} on {isDesktop ? <>desktop</> : isTablet ? <>tablet</> : isMobile ? <>mobile</> : <>unknown surface</>}.{!PWASupported ? <><br /><b><i>Note: Your browser may not support clearing cache this way. Please delete and restore your Home Screen {isIOS ? "icon" : "tile"}.</i></b></> : <></>}</p>
                                             <Row><Col><Button variant={"warning"} onClick={handleHistory}>Show update history</Button></Col>
                                                 <Col><Button variant={"warning"} disabled={!isOnline} onClick={reloadPage}>Clear page cache</Button></Col>
                                             </Row>
                                         </Alert>
+        </>
+    );
+
+    return (
+        <Container fluid>
+            {!isOnline && <Row>
+                <Alert variant="danger"><b>You're offline. Only cached data is available. Some options may be unavailable. <br />Reconnect to the internet to choose a different event.</b></Alert>
+            </Row>}
+            {(ftcMode === null || !selectedYear) && <Row>
+                <Alert variant="danger" className="gatool-awaiting-message"><b>Awaiting event list - {ftcMode === null ? "please select a program" : "please select a season"}</b></Alert>
+            </Row>}
+            <Row className={firstGlobalMode ? "fgSetupPageMenus" : ftcMode ? "ftcSetupPageMenus" : "setupPageMenus"}>
+                <Col sm={2}>
+                    <b>{isPhone ? "Program" : "Choose a program..."}</b><br /><Select classNamePrefix="gatool-rs" options={ftcModeOptions} value={ftcMode === false ? { label: "FRC", value: "FRC" } : ftcMode} onChange={handleFTCMode} placeholder="Select a program" isDisabled={false} />
+                </Col>
+                <Col sm={3}><b>{isPhone ? "Season" : "Choose a year..."}</b><br /><Select classNamePrefix="gatool-rs" options={ftcMode === false ? supportedYears : (ftcMode?.value === "FIRSTGlobal" ? FGSupportedYears : (ftcMode ? FTCSupportedYears : []))} value={selectedYear} onChange={setSelectedYear} isDisabled={!isOnline || ftcMode === null} placeholder={ftcMode === null ? "Select program first" : "Select a year"} />
+                </Col>
+                <Col sm={7}>
+                    {eventList && <span><b>{isPhone ? (ftcMode?.value === "FIRSTGlobal" ? "Field set" : "Event") : `...then choose ${ftcMode?.value === "FIRSTGlobal" ? "a field set" : "an event"}.`}</b><br /><Select classNamePrefix="gatool-rs"
+                        options={filterEvents(eventList)}
+                        placeholder={ftcMode === null ? "Select program first" : !selectedYear ? "Select season first" : (eventList?.length > 0 ? "Select an event" : "Loading event list")}
+                        value={selectedEvent}
+                        onChange={handleEventSelection}
+                        getOptionValue={(option) => option?.value?.code}
+                        getOptionLabel={(option) => option?.label}
+                        classNames={{
+                            option: (optState) =>
+                                optState.data?.eventMenuTint === "offseasonAzure"
+                                    ? "gatool-event-option-offseason-azure"
+                                    : optState.data?.eventMenuTint === "offseason"
+                                      ? "gatool-event-option-offseason"
+                                      : "",
+                        }}
+                        styles={{
+                            // @ts-ignore
+                            option: (styles, { data, isSelected }) => {
+                                if (isSelected) {
+                                    return {
+                                        ...styles,
+                                        backgroundColor: "#2684FF",
+                                        color: "white",
+                                        fontWeight: "bold",
+                                    };
+                                }
+                                if (data.eventMenuTint) {
+                                    return { ...styles, fontWeight: "normal" };
+                                }
+                                return {
+                                    ...styles,
+                                    backgroundColor: data.color || styles.backgroundColor,
+                                    color: data.color ? "black" : styles.color,
+                                    fontWeight: "normal",
+                                };
+                            },
+                            // @ts-ignore
+                            singleValue: (styles, { data }) => {
+                                if (data.eventMenuTint === "offseasonAzure") {
+                                    return {
+                                        ...styles,
+                                        backgroundColor: appearanceDark
+                                            ? "rgba(37, 99, 235, 0.42)"
+                                            : "rgba(191, 219, 254, 0.9)",
+                                        color: appearanceDark ? "#f1f5f9" : "#0c1929",
+                                        padding: "2px 6px",
+                                        borderRadius: "3px",
+                                    };
+                                }
+                                if (data.eventMenuTint === "offseason") {
+                                    return {
+                                        ...styles,
+                                        backgroundColor: appearanceDark
+                                            ? "rgba(161, 98, 7, 0.5)"
+                                            : "rgba(254, 229, 165, 0.95)",
+                                        color: appearanceDark ? "#fffbeb" : "#3d2914",
+                                        padding: "2px 6px",
+                                        borderRadius: "3px",
+                                    };
+                                }
+                                return {
+                                    ...styles,
+                                    backgroundColor: data.color,
+                                    color: "black",
+                                    padding: "2px 6px",
+                                    borderRadius: "3px",
+                                };
+                            },
+                        }}
+                        isDisabled={!isOnline || ftcMode === null || !selectedYear} /></span>}
+                </Col>
+            </Row>
+            {filterRow && (isPhone
+                ? <Fold title="Find an event" hint={activeFilters > 0 ? `${activeFilters} on` : "by date, region or league"}>{filterRow}</Fold>
+                : filterRow)}
+            {useFTCOffline && <Row className="ftcSetupPageMenus">
+                <Col><h4>You must configure gatool to use a local FTC server.<br />
+                    Please take the following steps:</h4>
+                    <div style={{ textAlign: "left" }}><ol>
+                        <li>Ensure that your browser is configured to use unsafe content.</li>
+                        <li>Enter the URL for the local FTC server</li>
+                        <li>Request API access, which your FTA must approve</li>
+                        <li>Once approved, verify API status</li>
+                        <li>Select your event from the menu above</li>
+                    </ol></div>
+                </Col>
+                <Col style={{ textAlign: "left" }}><Form>
+                    <Form.Group controlId="FTCServerURL">
+                        <Form.Label className={"formLabel"}><b>Server URL (usually in http://10.0.100.5 format)</b></Form.Label>
+                        <Form.Control type="text" placeholder={"usually in http://10.0.100.5 format"} value={FTCServerURL} onChange={(e) => setFTCServerURL(e.target.value)} />
+                    </Form.Group>
+                </Form>
+                    {!FTCKey?.key && !FTCKey?.active && FTCOfflineAvailable && <Button onClick={requestFTCKey}>Request API Access</Button>}
+                    {FTCKey?.key && FTCKey?.FTCServerURL !== FTCServerURL && FTCOfflineAvailable && <Button onClick={requestFTCKey}>Request new API Access</Button>}
+                    {FTCKey?.key && FTCKey?.FTCServerURL === FTCServerURL && !FTCKey?.active && FTCOfflineAvailable && <Button onClick={checkFTCKey}>Verify API Access</Button>}
+                    {FTCKey?.key && FTCKey?.FTCServerURL === FTCServerURL && FTCKey?.active && FTCOfflineAvailable && <><Button onClick={checkFTCKey} variant="success">API Access Granted!</Button>{FTCKey?.key ? <><br />{`Key: ${FTCKey?.key}`}</> : ""}</>}
+                    {!FTCOfflineAvailable && <Button onClick={getFTCOfflineStatus} variant={"danger"}>FTC Local Server unavailable. Click to check status.</Button>}
+                    <br /><br />
+                    {useFTCOffline && <table>
+                        <tbody>
+                            <tr className="UISettings">
+                                <td><Switch checked={manualOfflineMode === null ? false : manualOfflineMode} onChange={setManualOfflineMode} /></td>
+                                <td><b>I have no Internet connection on the FTC Local Server network.</b><br />Enable this when you're connected to the FTC Local Server network but don't have internet access.</td>
+                            </tr>
+                        </tbody>
+                    </table>}
+                </Col>
+            </Row>}
+            {!selectedEvent && isPhone && <p className="m-empty">Pick an event to start.</p>}
+            {!selectedEvent && !isPhone && <div>
+                <Alert variant="warning" className="gatool-awaiting-message">You need to select an event before you can see anything here. {isAuthenticated && <LogoutButton disabled={!isOnline} />}
+                    {!isAuthenticated && <LoginButton disabled={!isOnline} />}</Alert>
+
+            </div>}
+            {systemBell !== JSON.stringify(systemMessage) &&
+                    <Row><NotificationBanner notification={systemMessage} systemBell={systemBell} setSystemBell={setSystemBell} />
+                    </Row>}
+            {selectedEvent && <div>
+                
+{isPhone ? (
+                    <div className="m-setup">
+                        <h1 className="m-setup-name">{eventLabel}</h1>
+                        <p className="m-setup-about">{setupLines.map((line) => <span key={line}>{line}</span>)}</p>
+                        <div className="m-setup-actions">
+                            <Link to="/announce" className="m-button m-button--main">Start announcing</Link>
+                            <button type="button" className="m-button" disabled={!isOnline} onClick={getSchedule}>
+                                <ArrowClockwise aria-hidden="true" /> Refresh
+                            </button>
+                        </div>
+                        <p className="m-setup-tip">Refresh after alliance selection to load the playoffs.</p>
+                        {pendingUpdates}
+                        <h2 className="m-list-heading">Settings</h2>
+                        <Fold title="Team info on Announce"><SettingRows>{teamInfoRows}</SettingRows></Fold>
+                        <Fold title="Scores and stats"><SettingRows>{statsRows}</SettingRows></Fold>
+                        <Fold title="Screens and matches"><SettingRows>{uiRows}{matchSourceRows}</SettingRows></Fold>
+                        <Fold title="Light or dark"><SettingRows>{appearanceRows}</SettingRows></Fold>
+                        <Fold title="Team and alliance count">{advancedSettings}</Fold>
+                        <Fold title="Event details">{eventFacts}{lastUpdates}</Fold>
+                        <Fold title="Fix old or missing data">{eventTools}{reloadCode}</Fold>
+                    </div>
+                ) : (
+                <>
+                <Row>
+                    <Button size="lg" onClick={getSchedule} variant="success" disabled={!isOnline}><b><ArrowClockwise /> Tap to refresh Schedule.</b> <br />Use after Alliance Selection to load Playoffs.</Button>
+                </Row>
+                <br />
+                <h4>{eventLabel}</h4>
+                <Row className="leftTable">
+                    <Col sm={4}>
+                        {eventFacts}
+                        {advancedSettings}
+                        <div>
+                            {!ftcMode && (
+                                <img
+                                    style={{ width: "100%" }}
+                                    src={
+                                        appearanceDark
+                                            ? "/images/first_biocore_logo_frc_lockup_rgb.png"
+                                            : "/images/first_biocore_logo_frc_lockup_rgb.png"
+                                    }
+                                    alt="BIOCORE℠ presented by Haas Logo"
+                                />
+                            )}
+                            {ftcMode && ftcMode?.value === "FIRSTGlobal" && (
+                                <img
+                                    style={{ width: "100%" }}
+                                    src={
+                                        appearanceDark
+                                            ? "/images/FIRST-Global-2026-Logo.png"
+                                            : "/images/FIRST-Global-2026-Logo.png"
+                                    }
+                                    alt="FIRST Global Logo"
+                                />
+                            )}
+                            {ftcMode && ftcMode?.value !== "FIRSTGlobal" && (
+                                <img
+                                    style={{ width: "100%" }}
+                                    src={
+                                        appearanceDark
+                                            ? "/images/first_canopy_ftc_biobuzz_logo_vertical_rgb_onecolorreverse.png"
+                                            : "/images/first_canopy_ftc_biobuzz_logo_vertical_rgb_fullcolor.png"
+                                    }
+                                    alt="BIOBUZZ™ presented by RTX Logo"
+                                />
+                            )}
+                        </div>
+                    </Col>
+                    <Col sm={4}>
+                        {selectedEvent?.value.allianceCount === "EightAlliance" && <p><b>Playoff Type: </b>8 Alliance Playoffs</p>}
+                        {selectedEvent?.value.allianceCount === "SixAlliance" && <p><b>Playoff Type: </b>6 Alliance Playoffs</p>}
+                        {selectedEvent?.value.allianceCount === "FourAlliance" && <p><b>Playoff Type: </b>4 Alliance Playoff</p>}
+                        {selectedEvent?.value.allianceCount === "TwoAlliance" && <p><b>Playoff Type: </b>Best 2 out of 3 Playoff</p>}
+                        {lastUpdates}
+                        {pendingUpdates}
+                        {eventTools}
+
+
+
+                    </Col>
+                    <Col sm={4}>
+                        <table>
+                            <tbody>
+                                <tr onClick={() => { setShowTeamInfoSettings(!showTeamInfoSettings) }} className={"teamInfoSettings"}>
+                                    <td colSpan={2} style={{ fontSize: "1.25em" }}>{showTeamInfoSettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showTeamInfoSettings ? "Hide" : "Show"} Team Info Settings</b></td>
+                                </tr>
+                                {showTeamInfoSettings && teamInfoRows}
+                                <tr onClick={() => { setShowStatsSettings(!showStatsSettings) }} className={"statsSettings"} >
+                                    <td style={{ fontSize: "1.25em" }} colSpan={2}>{showStatsSettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showStatsSettings ? "Hide" : "Show"} Event Statistics Settings</b></td>
+                                </tr>
+                                {showStatsSettings && statsRows}
+                                <tr onClick={() => { setShowUISettings(!showUISettings) }} className={"UISettings"} >
+                                    <td style={{ fontSize: "1.25em" }} colSpan={2}>{showUISettings ? <CaretUpFill /> : <CaretDownFill />} <b>{showUISettings ? "Hide" : "Show"} User Interface Settings</b></td>
+                                </tr>
+                                {showUISettings && uiRows}
+                                {appearanceRows}
+                                {matchSourceRows}
+                                <tr>
+                                    <td colSpan={2}>
+                                        {reloadCode}
 
                                     </td>
                                 </tr>
@@ -1153,6 +1255,8 @@ function SetupPage({
                 <br />
                 <br />
                 <br />
+                </>
+                )}
                 <Modal centered={true} show={deleteSavedModal} size="lg" onHide={handleClose}>
                     <Modal.Header className={"allianceDecline"} closeVariant={"white"} closeButton>
                         <Modal.Title >Delete Stored Team Details</Modal.Title>
