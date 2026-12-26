@@ -42,3 +42,39 @@ test("the match bar is centered", async ({ page }) => {
     expect.soft(Math.abs(a[1] - b[1]), `${inner} up and down`).toBeLessThanOrEqual(1);
   }
 });
+
+test("glance fits, opens a team, and focus clears the bars", async ({ page }) => {
+  await openEvent(page);
+  await page.getByRole("button", { name: "Glance" }).click();
+  const tiles = page.locator(".m-tile");
+  await expect(tiles).toHaveCount(4);
+  const bottomOf = async (locator) => {
+    const { y, height } = await locator.boundingBox();
+    return y + height;
+  };
+  const lowestTile = async () => Math.max(...(await Promise.all((await tiles.all()).map(bottomOf))));
+  const barTop = (await page.locator(".m-matchbar").boundingBox()).y;
+  await expect.poll(lowestTile).toBeLessThanOrEqual(barTop);
+
+  await page.getByRole("button", { name: /8400/ }).click();
+  await expect(page.locator(".m-tile--open")).toContainText("Perfect Paradox");
+  await expect.poll(lowestTile).toBeLessThanOrEqual(barTop);
+
+  await page.getByRole("button", { name: "Focus mode" }).click();
+  await expect(page.locator(".m-tabbar")).toBeHidden();
+  await expect(page.locator(".m-matchbar")).toBeHidden();
+  await expect.poll(lowestTile).toBeGreaterThan(barTop);
+  expect(await lowestTile()).toBeLessThanOrEqual(page.viewportSize().height);
+
+  await page.getByRole("button", { name: "Show all teams" }).click();
+  await expect(page.locator(".m-tile--open")).toHaveCount(0);
+  await page.getByRole("button", { name: "Focus mode" }).click();
+  await page.getByRole("button", { name: "Next match" }).click();
+  await expect(tiles.filter({ hasText: "25976" })).toBeVisible();
+
+  // The view is remembered, focus is not.
+  await page.getByRole("button", { name: "Focus mode" }).click();
+  await page.reload();
+  await expect(page.locator(".m-tabbar")).toBeVisible();
+  await expect(tiles.first()).toBeVisible({ timeout: 30_000 });
+});
