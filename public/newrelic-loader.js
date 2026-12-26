@@ -1,4 +1,7 @@
 (function () {
+  // This key belongs to the gatool team. Do not send them data from forks.
+  if (!/(^|\.)gatool\.org$/.test(location.hostname)) return;
+
   var userAgent = navigator.userAgent;
   var ios = /(?:iPhone|iPad|iPod).*?OS (\d+)(?:_(\d+))?/.exec(userAgent);
   var safari = !/Chrome|Chromium|Android/.test(userAgent) &&

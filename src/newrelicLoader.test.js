@@ -12,7 +12,7 @@ describe("New Relic browser compatibility", () => {
   ])("skips monitoring for %s", (_label, userAgent) => {
     const write = vi.fn();
     const warn = vi.fn();
-    runInNewContext(loader, { navigator: { userAgent }, document: { write }, console: { warn } });
+    runInNewContext(loader, { location: { hostname: "gatool.org" }, navigator: { userAgent }, document: { write }, console: { warn } });
     expect(write).not.toHaveBeenCalled();
     expect(warn).toHaveBeenCalledOnce();
   });
@@ -23,7 +23,16 @@ describe("New Relic browser compatibility", () => {
     ["Chrome", "Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0.0.0 Safari/537.36"],
   ])("loads monitoring before the app for %s", (_label, userAgent) => {
     const write = vi.fn();
-    runInNewContext(loader, { navigator: { userAgent }, document: { write }, console });
+    runInNewContext(loader, { location: { hostname: "gatool.org" }, navigator: { userAgent }, document: { write }, console });
     expect(write).toHaveBeenCalledWith('<script src="/newrelic.js"></script>');
+  });
+
+  it("sends nothing from a fork hosted somewhere else", () => {
+    const write = vi.fn();
+    const navigator = { userAgent: "Mozilla/5.0 (X11; Linux x86_64) Chrome/120.0.0.0 Safari/537.36" };
+    for (const hostname of ["gatool-ftc-mobile.workers.dev", "notgatool.org", "localhost"]) {
+      runInNewContext(loader, { location: { hostname }, navigator, document: { write }, console });
+    }
+    expect(write).not.toHaveBeenCalled();
   });
 });
