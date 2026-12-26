@@ -33,6 +33,8 @@ for (const colorScheme of ["light", "dark"]) {
     await save(page, `${colorScheme}-ranks`);
     await tab(page, "Cheat sheet");
     await save(page, `${colorScheme}-cheat-sheet`);
+    await page.getByRole("button", { name: "Fouls" }).click();
+    await save(page, `${colorScheme}-fouls`);
     await page.getByRole("button", { name: "Terms" }).click();
     await save(page, `${colorScheme}-terms`);
     await page.getByRole("button", { name: "Field" }).click();
@@ -47,6 +49,14 @@ for (const colorScheme of ["light", "dark"]) {
     await save(page, "light-teams");
     await more(page, "Playoffs");
     await save(page, "light-playoffs");
+    await more(page, "Setup");
+    await save(page, "light-setup");
+    await more(page, "Awards");
+    await save(page, "light-awards");
+    await more(page, "Stats");
+    await save(page, "light-stats");
+    await more(page, "Emcee");
+    await save(page, "light-emcee");
     await more(page, "Play-by-play");
     await page.setViewportSize({ width: 844, height: 390 });
     await page.locator("main").evaluate((main) => main.scrollTo(0, 0));

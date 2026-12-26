@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { more, openEvent, tab } from "./event.mjs";
+import { event, more, openEvent, tab } from "./event.mjs";
 
 test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) => {
   await openEvent(page);
@@ -120,4 +120,53 @@ test("glance fits, opens a team, and focus clears the bars", async ({ page }) =>
   await page.reload();
   await expect(page.locator(".m-tabbar")).toBeVisible();
   await expect(tiles.first()).toBeVisible({ timeout: 30_000 });
+});
+
+test("no page scrolls sideways or hides its main action", async ({ page }) => {
+  await openEvent(page);
+  const main = page.locator("main");
+  const fits = async (name) => {
+    const extra = await main.evaluate((element) => element.scrollWidth - element.clientWidth);
+    expect(extra, `${name} is wider than the screen`).toBeLessThanOrEqual(0);
+  };
+
+  await more(page, "Setup");
+  await fits("Setup");
+  await page.locator("summary", { hasText: "Screens and matches" }).click();
+  await fits("Setup, screens and matches");
+  await page.getByRole("link", { name: "Start announcing" }).click();
+  await expect(page.locator(".m-matchbar")).toBeVisible();
+
+  await more(page, "Playoffs");
+  await expect(page.getByRole("heading", { name: "Upper bracket, round 1" })).toBeVisible();
+  await expect(page.locator(".m-alliance")).toHaveCount(6);
+  await fits("Playoffs");
+  await page.getByRole("button", { name: "Bracket", exact: true }).click();
+  await expect(page.locator(".gatool-playoff-bracket")).toBeVisible();
+
+  await more(page, "Awards");
+  await fits("Awards");
+  await page.getByLabel("Search teams").fill("shadow");
+  await page.getByRole("button", { name: /33748/ }).click();
+  await expect(page.getByRole("dialog")).toContainText("Shadow Hawks");
+  await page.getByRole("button", { name: /Congratulations/ }).click();
+
+  await more(page, "Stats");
+  await expect(page.locator(".m-record")).toHaveCount(2);
+  await fits("Stats");
+});
+
+test("emcee can change matches and keeps the sides", async ({ page }) => {
+  await openEvent(page);
+  await more(page, "Emcee");
+  await expect(page.locator(".davidPriceQuals")).toHaveText("1");
+  await page.getByRole("button", { name: "Next match" }).click();
+  await expect(page.locator(".davidPriceQuals")).toHaveText("2");
+  await page.getByLabel("Jump to match").selectOption(String(event.qual.schedule.length + 1));
+  const sides = page.locator(".m-emcee-side");
+  await expect(sides.first()).toHaveClass(/blue/);
+  await expect(sides.first()).toContainText("39315");
+  await page.getByRole("button", { name: "Focus mode" }).click();
+  await expect(page.locator(".m-matchbar")).toBeHidden();
+  await expect(sides.first()).toBeInViewport({ ratio: 1 });
 });
