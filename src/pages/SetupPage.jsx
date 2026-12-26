@@ -75,9 +75,9 @@ const monthsWarningMenu = [
 ]
 
 const ftcModeOptions = [
-    { value: "FRC", label: "FRC" },
     { value: "FTCOnline", label: "FTC Online" },
     { value: "FTCLocal", label: "FTC Local Server" },
+    { value: "FRC", label: "FRC" },
     { value: "FIRSTGlobal", label: "FIRST Global" },
 ];
 

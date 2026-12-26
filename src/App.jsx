@@ -33,6 +33,7 @@ import _ from "lodash";
 import { specialAwards, hallOfFame, FTCHallOfFame, FGCHallOfFame } from "./data/hallOfFame";
 import { originalAndSustaining, refreshRate } from "./data/appConfig";
 import { ftcRegions } from "./data/ftcRegions";
+import { FTCSupportedYears } from "./data/ftcSeasons";
 import { isFirstGlobalMode, getTeamUpdatesBaseUrl } from "./utils/programConstants";
 import { appUpdates } from "./data/appUpdates";
 import { useOnlineStatus } from "./contextProviders/OnlineContext";
@@ -45,6 +46,7 @@ import "./App.css";
 import "bootstrap/dist/css/bootstrap.min.css";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNotifications } from "hooks/useNotifications";
+import { useFirstRunDefaults } from "hooks/useFirstRunDefaults";
 import { useHighScores } from "hooks/useHighScores";
 import { useCommunityUpdates } from "hooks/useCommunityUpdates";
 import { useCheesyArenaStatus } from "hooks/useCheesyArena";
@@ -77,12 +79,6 @@ const supportedYears = [
   { label: "2027 BIOCORE℠ presented by Haas", value: "2027", program: "FRC" },
   { label: "2026 REBUILT℠ presented by Haas", value: "2026", program: "FRC" },
   { label: "2025 REEFSCAPE℠ presented by Haas", value: "2025", program: "FRC" },
-];
-
-const FTCSupportedYears = [
-  { label: "2026/27 BIOBUZZ℠ presented by RTX", value: "2026", program: "FTC" },
-  { label: "2025/26 DECODE℠ presented by RTX", value: "2025", program: "FTC" },
-  { label: "2024/25 INTO THE DEEP℠", value: "2024", program: "FTC" },
 ];
 
 const FGSupportedYears = [
@@ -209,6 +205,7 @@ function App() {
     ftcMode,
     setFTCMode,
   } = useEventSelection();
+  useFirstRunDefaults({ setFTCMode, setSelectedYear });
   const previousEventRef = useRef(null);
   const loadEventAbortRef = useRef(null);
   const [events, setEvents] = usePersistentState("cache:events", []);
@@ -1435,7 +1432,10 @@ function App() {
   // Retrieve schedule, team list, community updates, high scores and rankings when event selection changes
   useEffect(() => {
     if (events.length > 0 && selectedEvent?.value) {
-      loadEvent();
+      loadEvent().catch((error) => {
+        // Picking another event cancels the last load on purpose.
+        if (error?.name !== "AbortError") throw error;
+      });
     }
 
     // eslint-disable-next-line react-hooks/exhaustive-deps
