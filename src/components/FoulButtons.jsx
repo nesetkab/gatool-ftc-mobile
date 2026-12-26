@@ -28,6 +28,7 @@ function FoulDialogBody({
   step, card, foul, foulData, inPlayoffs, recipients, announcements, matchDetails, displayOrder,
   remapNumberToString, setCard, setStep, setFoul, setRecipient,
 }) {
+  const isPhone = useIsPhone();
   if (step === "card" || step === "yellowCard") {
     return (
       <div className="foulCardChoices">
@@ -65,7 +66,14 @@ function FoulDialogBody({
         {ruleChoices.length === 0 && (
           <Alert variant="warning">No rules can issue this card.</Alert>
         )}
-        <div className="foulRuleChoices">
+        {isPhone && <FoulRows
+          fouls={ruleChoices.map((rule) => ({ ...rule, card: selectedColor }))}
+          onPick={({ code }) => {
+            setFoul(ruleChoices.find((rule) => rule.code === code));
+            setStep("recipient");
+          }}
+        />}
+        {!isPhone && <div className="foulRuleChoices">
           {ruleChoices.map((rule) => (
             <Button
               key={rule.code}
@@ -77,7 +85,7 @@ function FoulDialogBody({
               }}
             >{rule.code}</Button>
           ))}
-        </div>
+        </div>}
       </>
     );
   }
@@ -263,6 +271,7 @@ function FoulButtons({
   const [recipients, setRecipient] = useState([]);
   const [announcements, setAnnouncements] = useState([]);
   const [foulFirst, setFoulFirst] = useState(false);
+  const [lookup, setLookup] = useState(false);
   const { disableScope, enableScope } = useHotkeysContext();
 
   const isPhone = useIsPhone();
@@ -347,10 +356,10 @@ function FoulButtons({
           </Button>
         )}
         {isPhone
-          ? <FoulRows fouls={foulData} onPick={handleShow} />
+          ? <button type="button" className="m-button m-foul-open" onClick={() => setLookup(true)}>Look up a foul</button>
           : <FoulList foulData={foulData} handleShow={handleShow} />}
 
-        {!firstGlobalMode && (
+        {!firstGlobalMode && !isPhone && (
           <Button
             className={"foulButtons"}
             key={"foulLookup"}
@@ -384,6 +393,10 @@ function FoulButtons({
           </Button>
         )}
       </ButtonToolbar>
+      <Modal show={lookup} onHide={() => setLookup(false)} fullscreen aria-labelledby="foul-lookup-title">
+        <ModalHeader closeButton><b id="foul-lookup-title">Fouls</b></ModalHeader>
+        <ModalBody><FoulRows fouls={foulData} /></ModalBody>
+      </Modal>
       <Modal
         centered={true}
         show={showFoul}

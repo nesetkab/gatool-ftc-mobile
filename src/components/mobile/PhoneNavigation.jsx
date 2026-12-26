@@ -10,14 +10,11 @@ import {
   Flag,
   FullscreenExit,
   Gear,
-  Gift,
   HandThumbsUp,
   Megaphone,
   QuestionOctagon,
   SortNumericDown,
-  Speedometer,
   ThreeDots,
-  Trophy,
   WifiOff,
 } from "react-bootstrap-icons";
 import AuthWidget from "../AuthWidget";
@@ -109,10 +106,7 @@ export default function PhoneNavigation({
       Icon: HandThumbsUp,
       state: ready.alliances,
     },
-    { to: "/awards", label: "Awards", Icon: Trophy, state: ready.teams },
     { to: "/stats", label: "Stats", Icon: Flag, state: ready.stats },
-    { to: "/playbyplay", label: "Play-by-play", Icon: Speedometer, state: ready.announce },
-    { to: "/emcee", label: "Emcee numbers", Icon: Gift },
     { to: "/jokes", label: "Dad jokes", Icon: EmojiLaughing },
   ];
   const activeMore = more.find((page) => page.to === pathname);

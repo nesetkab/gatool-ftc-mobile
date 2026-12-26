@@ -10,7 +10,6 @@ import AnnounceCards from "./AnnounceCards";
 import GlanceGrid from "./GlanceGrid";
 import { PhoneViewProvider } from "../../contexts/PhoneViewContext";
 import PhoneNavigation from "./PhoneNavigation";
-import PlayByPlayGrid from "./PlayByPlayGrid";
 import RankList from "./RankList";
 import TeamList from "./TeamList";
 import { rankTone } from "./RankBadge";
@@ -94,30 +93,6 @@ describe("GlanceGrid", () => {
     show({ teamDetails: {} });
     expect(screen.getAllByText("TBD")).toHaveLength(4);
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
-  });
-});
-
-describe("PlayByPlayGrid", () => {
-  it("keeps the field order and shows stats in quals", () => {
-    render(<PlayByPlayGrid displayOrder={order} teamDetails={details} />);
-    expect(screen.getAllByRole("article").map((card) => within(card).getByRole("heading").textContent))
-      .toEqual(["Team 36546", "Team 39315", "Team 28285", "Team 8400"]);
-    expect(screen.getAllByText("4-1-0")).toHaveLength(4);
-    expect(screen.getAllByText("60.25")).toHaveLength(4);
-  });
-
-  it("shows a third robot row only when it is used, and hides quals stats in playoffs", () => {
-    const { container } = render(
-      <PlayByPlayGrid displayOrder={order} teamDetails={{ ...details, Red3: team(5026) }} inPlayoffs />
-    );
-    expect(container.querySelectorAll(".m-robot")).toHaveLength(6);
-    expect(screen.queryByText("Record")).not.toBeInTheDocument();
-  });
-
-  it("shows RP to climb only when there is somewhere to climb", () => {
-    const late = (needed) => ({ showRankThreshold: true, rankThreshold: { needed } });
-    render(<PlayByPlayGrid displayOrder={["Blue1", "Red1"]} teamDetails={{ Blue1: team(1, late(3)), Red1: team(2, late(0)) }} />);
-    expect(screen.getAllByText("RP to climb")).toHaveLength(1);
   });
 });
 
@@ -211,10 +186,6 @@ describe("PhoneNavigation", () => {
     fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
     expect(view.setFocus).toHaveBeenCalledWith(true);
     announce.unmount();
-    const play = at("/playbyplay");
-    expect(screen.queryByRole("button", { name: "Glance" })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Focus mode" })).toBeInTheDocument();
-    play.unmount();
     at("/ranks");
     expect(screen.queryByRole("button", { name: "Focus mode" })).not.toBeInTheDocument();
   });
@@ -230,7 +201,7 @@ describe("PhoneNavigation", () => {
     nav("/", { onHelp });
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const sheet = within(screen.getByRole("dialog"));
-    for (const name of ["Setup", "Teams", "Alliance selection", "Awards", "Stats", "Play-by-play", "Emcee numbers", "Dad jokes"]) {
+    for (const name of ["Setup", "Teams", "Alliance selection", "Stats", "Dad jokes"]) {
       expect(sheet.getByRole("link", { name })).toBeInTheDocument();
     }
     expect(sheet.getByText(/Arthur Rosa & James Lockman/)).toBeInTheDocument();

@@ -1370,6 +1370,7 @@ function SchedulePage({
         show={showScores}
         onHide={handleCloseScores}
         scoresMatch={scoresMatch}
+        ftcMode={ftcMode}
       />
     </Container>
   );

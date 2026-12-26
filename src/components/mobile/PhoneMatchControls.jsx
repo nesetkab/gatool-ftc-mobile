@@ -19,7 +19,7 @@ function Score({ color, matchDetails }) {
 }
 
 /** Match name, how late it is running, and the score once it posts. */
-export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode, actions, blueFirst }) {
+export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode, actions, blueFirst, showClock = true }) {
   const { timeFormat } = useSettings();
   const [now, setNow] = useState(() => moment());
   useInterval(() => setNow(moment()), 1000);
@@ -35,7 +35,7 @@ export function PhoneMatchHeader({ matchDetails, adHocMode, inPlayoffs, ftcMode,
         <h1 className="m-match-title">
           {adHocMode ? "Test match" : matchDetails?.description ?? "No match"}
         </h1>
-        <time className="m-match-clock">{now.format(timeFormat.value)}</time>
+        {showClock && <time className="m-match-clock">{now.format(timeFormat.value)}</time>}
       </div>
       {!adHocMode && (
         <p className={`m-match-status m-match-status--${posted ? "done" : level}`}>

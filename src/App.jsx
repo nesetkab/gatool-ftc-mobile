@@ -1,6 +1,6 @@
 import MainNavigation from "./components/MainNavigation";
 import BottomNavigation from "./components/BottomNavigation";
-import { BrowserRouter, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { ScrollContainerContext } from "./contextProviders/ScrollContainerContext";
 import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 
@@ -49,7 +49,7 @@ import "./mobile.css";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNotifications } from "hooks/useNotifications";
 import useIsPhone from "hooks/useIsPhone";
-import { PhoneViewProvider, usePhoneViewState } from "./contexts/PhoneViewContext";
+import { PhoneViewProvider, usePhoneViewState, laptopOnly } from "./contexts/PhoneViewContext";
 import { useFirstRunDefaults } from "hooks/useFirstRunDefaults";
 import { useHighScores } from "hooks/useHighScores";
 import { useCommunityUpdates } from "hooks/useCommunityUpdates";
@@ -119,6 +119,8 @@ function LayoutsWithNavbar({
       else window.scrollTo(0, 0);
     }
   }, [location.pathname]);
+
+  if (isPhone && laptopOnly.includes(location.pathname)) return <Navigate to="/announce" replace />;
 
   return (
     <ScrollContainerContext.Provider value={scrollContainerRef}>

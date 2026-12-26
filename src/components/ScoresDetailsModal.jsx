@@ -11,6 +11,9 @@ import moment from "moment";
 import _ from "lodash";
 import { CheckCircleFill, XCircleFill } from "react-bootstrap-icons";
 import Handshake from "components/Handshake";
+import useIsPhone from "../hooks/useIsPhone";
+import { scoreBreakdown } from "../utils/scoreBreakdown";
+import ScoreBreakdown from "./mobile/ScoreBreakdown";
 
 export const rankPointDisplay = (rankPoints) => {
   var pointsDisplay = [];
@@ -79,7 +82,21 @@ const addScoreType = (scores) => {
   });
 };
 
-function ScoresDetailsModal({ show, onHide, scoresMatch }) {
+function ScoresDetailsModal({ show, onHide, scoresMatch, ftcMode }) {
+  const sections = scoreBreakdown(scoresMatch);
+  if (useIsPhone() && sections) {
+    return (
+      <Modal fullscreen show={show} onHide={onHide} keyboard aria-labelledby="score-title">
+        <Modal.Header closeButton>
+          <Modal.Title id="score-title">Score breakdown</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <ScoreBreakdown match={scoresMatch} sections={sections} ftcMode={ftcMode} />
+        </Modal.Body>
+      </Modal>
+    );
+  }
+
   // Detect alliance order: FG has alliances[0]=Red, FRC/FTC has alliances[0]=Blue
   const redIdx = scoresMatch?.scores?.alliances?.[0]?.alliance === "Red" ? 0 : 1;
   const blueIdx = redIdx === 0 ? 1 : 0;

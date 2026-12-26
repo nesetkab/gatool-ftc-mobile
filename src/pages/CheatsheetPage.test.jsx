@@ -113,7 +113,7 @@ describe("CheatsheetPage", () => {
     fireEvent.click(screen.getByRole("button", { name: "Terms" }));
     expect(screen.getByText(/Yellow ball/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Field" }));
-    expect(screen.getByRole("img", { name: /Field from above/ })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: /BIOBUZZ field/ })).toBeInTheDocument();
     expect(screen.getByText("Download the Cheat Sheet")).toBeInTheDocument();
     useIsPhone.mockReturnValue(false);
   });

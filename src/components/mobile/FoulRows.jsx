@@ -13,11 +13,14 @@ const textOf = (node) =>
     .join(" ");
 
 /** The manual shouts its defined words: "ROBOTS on the FIELD". Easier to read without. */
-export const calmName = (name) =>
-  name
-    .replace(/\.$/, "")
-    .replace(/\b(?!FIRST\b)[A-Z]{3,}\b/g, (word) => word.toLowerCase())
-    .replace(/^./, (letter) => letter.toUpperCase());
+export const calm = (text) =>
+  text
+    .replace(/\b(?!FIRST\b|INIT\b)[A-Z]{3,}\b/g, (word) => word.toLowerCase())
+    .replace(/(^|[.:] )([a-z])/g, (match, before, letter) => before + letter.toUpperCase());
+
+const calmName = (name) => calm(name.replace(/\.$/, ""));
+
+const penalties = { major: "Major foul", minor: "Minor foul", verbal: "Warning first" };
 
 function matches(foul, search) {
   const words = search.trim().toLowerCase().split(/\s+/);
@@ -26,8 +29,8 @@ function matches(foul, search) {
 }
 
 /**
- * Rules by name, not only by number. Without `onPick` a row unfolds in place,
- * which is what the cheat sheet needs.
+ * Rules by name, not only by number. Without `onPick` a row unfolds in place
+ * and shows the rule.
  */
 export default function FoulRows({ fouls, onPick }) {
   const [search, setSearch] = useState("");
@@ -35,7 +38,10 @@ export default function FoulRows({ fouls, onPick }) {
   const head = (foul) => (
     <>
       <span className={`m-foul-code m-foul-code--${foul.card ?? "plain"}`}>{foul.code}</span>
-      <span>{calmName(foul.name)}</span>
+      <span className="m-foul-name">
+        {calmName(foul.name)}
+        {penalties[foul.level] && <small>{penalties[foul.level]}</small>}
+      </span>
     </>
   );
   return (
@@ -64,8 +70,11 @@ export default function FoulRows({ fouls, onPick }) {
                 <details key={foul.code} className="m-foul-details">
                   <summary className="m-foul">{head(foul)}</summary>
                   <div className="m-foul-text">
-                    {foul.text}
-                    <p className="m-quiet">{foul.violation}</p>
+                    <p>{calm(textOf(foul.text))}</p>
+                    <p>
+                      <b>Penalty: </b>
+                      {calm(textOf(foul.violation))}
+                    </p>
                   </div>
                 </details>
               )

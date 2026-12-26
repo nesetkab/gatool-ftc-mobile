@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { commonFoulsFTC } from "../../data/foulsFTC";
-import FoulRows, { calmName } from "./FoulRows";
+import FoulRows, { calm } from "./FoulRows";
 import PhoneStats, { groupRecords } from "./PhoneStats";
 import PlayoffList, { roundName } from "./PlayoffList";
 
@@ -116,7 +116,7 @@ describe("FoulRows", () => {
   it("lists every rule once, and calms the capitals", () => {
     const codes = commonFoulsFTC.map(({ code }) => code);
     expect(new Set(codes).size).toBe(codes.length);
-    expect(calmName("ROBOTS on the FIELD must come ready to play.")).toBe("Robots on the field must come ready to play");
-    expect(calmName("A FIRST rule.")).toBe("A FIRST rule");
+    expect(calm("ROBOTS on the FIELD.")).toBe("Robots on the field.");
+    expect(calm("VERBAL WARNING. MAJOR FOUL at a FIRST event.")).toBe("Verbal warning. Major foul at a FIRST event.");
   });
 });

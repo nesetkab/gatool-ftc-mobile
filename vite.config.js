@@ -45,7 +45,7 @@ export default defineConfig({
       injectManifest: {
         // Keep precache list in line with what CRA precached: the JS/CSS/HTML
         // build output plus icons/manifest.
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,json}"],
+        globPatterns: ["**/*.{js,css,html,ico,png,svg,webp,json}"],
         // Past seasons and other programs were 14 of 19 MB. Do not make a phone
         // download them on event wifi. They still load online when opened.
         globIgnores: [
