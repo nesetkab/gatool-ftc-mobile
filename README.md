@@ -1,3 +1,53 @@
+# gatool for FTC, on a phone
+
+A fork of [gatool](https://github.com/arthurlockman/gatool-ui), the ***FIRST®*** Game Announcer tool, rebuilt for FTC announcers who work from a phone. The original by Arthur Rosa, Arthur Lockman, James Lockman and contributors is at [gatool.org](https://gatool.org). This fork is not run by them or by ***FIRST***.
+
+![Announce, play-by-play, schedule, and announce in dark mode](docs/screenshots/render.png)
+
+More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They use the real 2026 Beehive Qualifier.
+
+## What is different
+
+- Opens on FTC and the current season. FRC and FIRST Global are still in the program menu.
+- Tabs at the bottom, next to a match bar with previous, jump and next.
+- Announce is one card per team in reading order. Long award lists fold.
+- Play-by-play fits all four robots on one screen, in field order.
+- Schedule filters by team or upcoming, and jumps straight to Announce.
+- Ranks, teams, scores, bracket and cheat sheet all fit or scroll on a 320px screen.
+- The screen stays on while Announce or Play-by-play is open.
+- Offline download is about 6 MB instead of 19 MB.
+- Fixed: a "Final 2" showed up after the undefeated alliance had already won.
+- Fixed: the inspection reminder counted 6 teams per match in FTC. It is 4.
+
+Tablets and laptops keep the original layout.
+
+## Run it
+
+```bash
+npm ci
+npm run dev        # http://localhost:3000
+npm test           # unit tests
+npx playwright install chromium
+npm run e2e        # phone tests against a saved event, no network
+npm run screenshots
+```
+
+`node scripts/capture-ftc-event.mjs 2026 USUTSAQ` saves another event for the tests.
+
+## Host it on Cloudflare
+
+```bash
+npm run deploy
+```
+
+The gatool API only answers browsers on gatool.org and localhost:3000, so [worker/index.js](worker/index.js) passes event data through. It forwards read-only requests and never logins, so team edits stay on your device. Sign in at [gatool.org](https://gatool.org) to share edits.
+
+Data provided by the ***FIRST*** Game Announcer Tool API: https://github.com/arthurlockman/gatool-api
+
+The original README follows.
+
+---
+
 # GATool
 
 gatool is a tool to provide ***FIRST®*** Game Announcers with up to date information while announcing events during the ***FIRST*** Robotics Competition and ***FIRST*** Tech Challenge seasons. As a web-based tool, it uses up-to-date information about the event to provide a comprehensive set of useful data to Game Announcers. It is designed to work on desktops, laptops and tablet devices. In a pinch, it can be used on a mobile phone.
