@@ -20,6 +20,9 @@ import _ from "lodash";
 import moment from "moment";
 import { useState, useEffect, useRef } from "react";
 import { rankHighlight } from "../components/HelperFunctions";
+import RankList from "../components/mobile/RankList";
+import useIsPhone from "../hooks/useIsPhone";
+import { isFtcLayout } from "../utils/programConstants";
 import useScrollPosition from "../hooks/useScrollPosition";
 import { useSettings } from "../contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
@@ -39,6 +42,8 @@ function RanksPage({
   const { useScrollMemory, rankingsOverride, setRankingsOverride } = useSettings();
   // Remember scroll position for Ranks page
   useScrollPosition('ranks', true, false, useScrollMemory);
+
+  const phoneList = useIsPhone() && isFtcLayout(ftcMode);
 
   const isRegionalEvent = !ftcMode && !selectedEvent?.value?.districtCode;
   // teamdetail returns the whole league; only use it when it's for the current season (cache is not keyed by event)
@@ -323,7 +328,7 @@ function RanksPage({
         teamList?.teams.length > 0 &&
         rankings?.ranks.length > 0 && (
           <div>
-            <h4>{eventLabel}</h4>
+            <h4 className="m-page-title">{eventLabel}</h4>
             {rankings?.ranks.length > 0 &&
               !rankingsOverride &&
               !playoffs &&
@@ -508,6 +513,17 @@ function RanksPage({
                 </>
               )}
 
+            {phoneList ? (
+              <RankList
+                rows={rankings?.ranks ? rankingsList : []}
+                sort={rankSort}
+                onSort={setRankSort}
+                allianceCount={allianceCount}
+                communityUpdates={communityUpdates}
+                EPA={EPA}
+                remapNumberToString={remapNumberToString}
+              />
+            ) : (
             <Table responsive striped bordered size="sm">
               <thead className="thead-default">
                 <tr>
@@ -962,6 +978,7 @@ function RanksPage({
                   })}
               </tbody>
             </Table>
+            )}
             <div>
               <br />
             </div>

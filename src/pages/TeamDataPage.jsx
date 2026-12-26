@@ -17,6 +17,9 @@ import { saveAs } from "file-saver";
 import { useHotkeysContext } from "react-hotkeys-hook";
 import TeamTimer from "components/TeamTimer";
 import TeamEditModal from "components/TeamEditModal";
+import TeamList from "components/mobile/TeamList";
+import useIsPhone from "../hooks/useIsPhone";
+import { isFtcLayout } from "../utils/programConstants";
 import TeamHistoryModal from "components/TeamHistoryModal";
 import { useInterval } from "react-interval-hook";
 import useScrollPosition from "../hooks/useScrollPosition";
@@ -85,6 +88,12 @@ function formatBlueBannersForExport(bb) {
         parts.push(`${c} ${c > 1 ? plural : singular}${yStr}`);
     });
     return parts.join("; ");
+}
+
+/** Phones keep the Excel and Word tools, but folded away under the team list. */
+function ExportSection({ collapsed, children }) {
+    if (!collapsed) return children;
+    return <details className="m-export"><summary>Export or restore team data</summary>{children}</details>;
 }
 
 function TeamDataPage({
@@ -904,6 +913,8 @@ function TeamDataPage({
     }
 
 
+    const phoneList = useIsPhone() && isFtcLayout(ftcMode);
+
     // Memoize teamListExtended to avoid recalculating on every render
     const teamListExtended = useMemo(() => {
         if (!teamList?.teams) return [];
@@ -953,9 +964,17 @@ function TeamDataPage({
                 </Alert>
             </div>}
             {selectedEvent && teamList?.teams.length > 0 && <><div>
-                <h4>{eventLabel || selectedEvent?.label}</h4>
-                <p className={"leftTable"}>This table is {canEdit ? <>editable and sortable. Tap on a team number to change data for a specific team. Edits you make are local to this browser, and they will persist here if you do not clear your browser cache. You can save your changes to the gatool Cloud on the team details page or on the Setup Screen. </> : <>sortable. </>}Cells <span className={"teamTableHighlight"}>highlighted in green</span> have been modified, either by you or by other gatool users. {firstGlobalMode && !canEdit && <><b>FIRST Global team data is read-only for this account.</b> Editing requires FIRST Global write access.</>}</p>
-                <Table responsive className={"leftTable topBorderLine"}>
+                {phoneList && <TeamList
+                    teams={teamListExtended}
+                    allianceCount={allianceCount}
+                    selectedYear={selectedYear}
+                    canEdit={canEdit}
+                    onEdit={handleShow}
+                    remapNumberToString={remapNumberToString}
+                />}
+                {!phoneList && <h4>{eventLabel || selectedEvent?.label}</h4>}
+                {!phoneList && <p className={"leftTable"}>This table is {canEdit ? <>editable and sortable. Tap on a team number to change data for a specific team. Edits you make are local to this browser, and they will persist here if you do not clear your browser cache. You can save your changes to the gatool Cloud on the team details page or on the Setup Screen. </> : <>sortable. </>}Cells <span className={"teamTableHighlight"}>highlighted in green</span> have been modified, either by you or by other gatool users. {firstGlobalMode && !canEdit && <><b>FIRST Global team data is read-only for this account.</b> Editing requires FIRST Global write access.</>}</p>}
+                <ExportSection collapsed={phoneList}><Table responsive className={"leftTable topBorderLine"}>
                     <thead>
                         <tr>
                             <td>
@@ -983,11 +1002,11 @@ function TeamDataPage({
                             </td>}
                         </tr>
                     </tbody>
-                </Table>
+                </Table></ExportSection>
                 {canEdit && <><Button variant="warning" size="sm" onClick={handleResetClick} style={{ marginRight: "10px" }}>Reset sponsors and robot names</Button>
                     <Button variant="success" size="sm" onClick={() => { clearVisits(false) }}>Reset visit times. Use at the start of each day.</Button><br /><br /></>}
 
-                <Table responsive striped bordered size="sm" className={"teamTable"}>
+                {!phoneList && <Table responsive striped bordered size="sm" className={"teamTable"}>
                     <thead className="thead-default">
                         <tr className={"teamTableHeader"}>
                             <th onClick={() => {
@@ -1038,7 +1057,7 @@ function TeamDataPage({
                             </tr>
                         })}
                     </tbody>
-                </Table>
+                </Table>}
                 {canEdit && <Button variant="warning" size="sm" onClick={handleResetClick} style={{ marginRight: "10px" }}>Reset sponsors and robot names</Button>}
                 <Button variant="success" size="sm" onClick={() => { clearVisits(false) }}>Reset visit times. Use at the start of each day.</Button><br /><br /><br />
             </div></>}
