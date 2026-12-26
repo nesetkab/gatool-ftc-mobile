@@ -2,7 +2,7 @@
 
 A fork of [gatool](https://github.com/arthurlockman/gatool-ui), the ***FIRST®*** Game Announcer tool, rebuilt for FTC announcers who work from a phone. The original by Arthur Rosa, Arthur Lockman, James Lockman and contributors is at [gatool.org](https://gatool.org). This fork is not run by them or by ***FIRST***.
 
-![Announce, glance, the word list, and focus mode in dark mode](docs/screenshots/render.png)
+![Glance, setup, playoffs, and fouls in dark mode](docs/screenshots/render.png)
 
 More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They use the real 2026 Beehive Qualifier.
 
@@ -11,9 +11,13 @@ More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They
 - Opens on FTC and the current season. FRC and FIRST Global are still in the program menu.
 - Tabs at the bottom, next to a match bar with previous, jump and next.
 - Announce has two views. Intro is one card per team in reading order. Glance is all four robots at once, and a tap opens one of them.
-- Focus mode, top right on Announce and Play-by-play, hides both bottom bars.
+- Focus mode, top right on Announce, Play-by-play and Emcee, hides both bottom bars.
 - Play-by-play fits all four robots on one screen, in field order.
 - Cheat sheet is a tab, with scoring, a word list and a field map as text instead of one wide picture. The team flashcards are gone.
+- Fouls are a searchable list with names, not a wall of G numbers.
+- Setup is an event picker and two buttons. Everything else is folded away.
+- Playoffs is a list of rounds and alliance records. The bracket drawing is one tap away.
+- Awards shows team names and searches by name. Stats shows each record match once. Emcee can change matches.
 - Dad jokes in More, mostly about robots, for when the field is down.
 - Schedule filters by team or upcoming, and jumps straight to Announce.
 - Ranks, teams, scores, bracket and cheat sheet all fit or scroll on a 320px screen.
