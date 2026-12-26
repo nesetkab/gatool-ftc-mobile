@@ -5,6 +5,7 @@ import {
   isFirstGlobalMode,
   getTeamUpdatesBaseUrl,
   isFtcLayout,
+  teamsPerMatch,
 } from "./programConstants";
 
 describe("programConstants", () => {
@@ -55,5 +56,13 @@ describe("programConstants", () => {
       expect(isFtcLayout({ value: "FTCOnline" })).toBe(true);
       expect(isFtcLayout({ value: "FTCLocal" })).toBe(true);
     });
+  });
+});
+
+describe("teamsPerMatch", () => {
+  it("is 4 in FTC and 6 everywhere else", () => {
+    expect(teamsPerMatch({ value: "FTCOnline" })).toBe(4);
+    expect(teamsPerMatch({ value: "FIRSTGlobal" })).toBe(6);
+    expect(teamsPerMatch(false)).toBe(6);
   });
 });

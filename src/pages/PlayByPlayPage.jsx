@@ -16,6 +16,7 @@ import { getAllianceLookupEntry } from "../utils/allianceLookup";
 import { matchHasPostedResult } from "../utils/playoffReserveEdits";
 import { applyPlayoffStationOrderToMatch } from "../utils/playoffStationOrderEdits";
 import { getPlayByPlayDisplayOrder } from "../utils/playByPlayDisplayOrder";
+import { teamsPerMatch } from "../utils/programConstants";
 import { rankThreshold } from "../utils/rankThreshold";
 import { useSettings } from "../contexts/SettingsContext";
 import { useEventData } from "contexts/EventDataContext";
@@ -82,7 +83,7 @@ function PlayByPlayPage({
   }, [currentMatch, scrollToTop]);
 
   const matchesToNotify = _.toInteger(
-    (teamList?.teams?.length - teamReduction) / 6
+    (teamList?.teams?.length - teamReduction) / teamsPerMatch(ftcMode)
   );
   const notification =
     currentMatch >= qualsLength - matchesToNotify &&

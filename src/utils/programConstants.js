@@ -61,3 +61,13 @@ export function getTeamUpdatesBaseUrl(ftcMode) {
 export function isFtcLayout(ftcMode) {
   return !!ftcMode && ftcMode.value !== "FIRSTGlobal";
 }
+
+/**
+ * Teams on the field in one qualification match: 4 in FTC, 6 in FRC and FIRST Global.
+ *
+ * @param {object|false|null} ftcMode
+ * @returns {number}
+ */
+export function teamsPerMatch(ftcMode) {
+  return isFtcLayout(ftcMode) ? 4 : 6;
+}

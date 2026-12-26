@@ -7,7 +7,7 @@ import TopButtons from "../components/TopButtons";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useSwipeable } from "react-swipeable";
 import moment from "moment";
-import { isFtcLayout } from "../utils/programConstants";
+import { isFtcLayout, teamsPerMatch } from "../utils/programConstants";
 import { useEffect, useMemo, useRef } from "react";
 import NotificationBanner from "components/NotificationBanner";
 import EventNotificationBanner from "components/EventNotificationBanner";
@@ -81,7 +81,7 @@ function AnnouncePage({
   }, [currentMatch, scrollToTop]);
 
   const matchesToNotify = _.toInteger(
-    (teamList?.teams?.length - teamReduction) / 6
+    (teamList?.teams?.length - teamReduction) / teamsPerMatch(ftcMode)
   );
   const notification =
     currentMatch >= qualsLength - matchesToNotify &&
