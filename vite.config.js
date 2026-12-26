@@ -137,6 +137,8 @@ export default defineConfig({
     },
   },
   test: {
+    // e2e/ belongs to Playwright.
+    include: ["src/**/*.test.{js,jsx}", "worker/**/*.test.js"],
     globals: true,
     environment: "jsdom",
     setupFiles: [

@@ -7,9 +7,13 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
 # production
 /build
+.wrangler
+.dev.vars*
 
 # misc
 .DS_Store

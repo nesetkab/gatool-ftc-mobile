@@ -118,7 +118,16 @@ export default [
     },
   },
   {
-    files: ["scripts/**/*.mjs", "vite.config.js", "*.config.js", "*.config.mjs"],
+    // Playwright callbacks run inside the page.
+    files: ["e2e/**/*.mjs"],
+    languageOptions: { globals: globals.browser },
+  },
+  {
+    files: ["worker/**/*.js"],
+    languageOptions: { ecmaVersion: 2022, sourceType: "module", globals: globals.serviceworker },
+  },
+  {
+    files: ["scripts/**/*.mjs", "e2e/**/*.mjs", "vite.config.js", "*.config.js", "*.config.mjs"],
     languageOptions: {
       ecmaVersion: 2022,
       sourceType: "module",

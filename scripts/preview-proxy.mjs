@@ -4,7 +4,8 @@ const allowedPosts = /^(?:v3(?:\/firstglobal)?|ftc\/v2)\/\d{4}\/(?:queryAwards|q
 export function isAllowedPreviewRequest(req) {
   const { method, headers } = req;
   if (headers.authorization || headers.cookie) return false;
-  if (headers.origin && headers.origin !== `http://${headers.host}`) return false;
+  // Same origin only. Vite preview is http, the Cloudflare Worker is https.
+  if (headers.origin && !["http", "https"].some((scheme) => headers.origin === `${scheme}://${headers.host}`)) return false;
 
   let pathname;
   try {
