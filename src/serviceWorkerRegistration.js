@@ -29,7 +29,7 @@ export function register(config) {
       return;
     }
 
-    window.addEventListener('load', () => {
+    const start = () => {
       const swUrl = '/service-worker.js';
 
       if (isLocalhost) {
@@ -48,16 +48,54 @@ export function register(config) {
         // Is not localhost. Just register service worker
         registerValidSW(swUrl, config);
       }
-    });
+    };
+
+    // Opened from the offline copy, the page can finish loading before React
+    // gets here. Waiting for "load" then would skip every update.
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start);
   }
 }
 
 let _updateIntervalId = null;
 
+/**
+ * Switches to a downloaded version, and reloads once it is running. It can take
+ * a while, because the old version first finishes its open requests. A reload
+ * before that gets the old page with the new files.
+ *
+ * @param {number} [within] Do not reload later than this many ms from now. The
+ *   next open then has the new version.
+ */
+export function switchToWorker(worker, within = Infinity) {
+  const start = Date.now();
+  if (!worker || worker.state === 'activated') {
+    window.location.reload();
+    return;
+  }
+  worker.addEventListener('statechange', () => {
+    if (worker.state === 'activated' && Date.now() - start <= within) window.location.reload();
+  });
+  worker.postMessage({ type: 'SKIP_WAITING' });
+}
+
 function registerValidSW(swUrl, config) {
   navigator.serviceWorker
     .register(swUrl)
     .then((registration) => {
+      // Downloaded last time but never started. The app was only just opened,
+      // so switching now does not interrupt a match.
+      if (registration.waiting && navigator.serviceWorker.controller) {
+        switchToWorker(registration.waiting, 10_000);
+        return;
+      }
+
+      // Phones keep the app in the background for days. Look for a new version
+      // when it comes back.
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') registration.update().catch(() => {});
+      });
+
       // Check every hour if an update is available.
       // Guard prevents stacking if registerValidSW is called more than once.
       if (_updateIntervalId === null) {
@@ -67,7 +105,7 @@ function registerValidSW(swUrl, config) {
         }, 1000 * 60 * 60);
       }
 
-      registration.onupdatefound = () => {
+      const watchInstall = () => {
         const installingWorker = registration.installing;
         if (installingWorker == null) {
           return;
@@ -75,13 +113,9 @@ function registerValidSW(swUrl, config) {
         installingWorker.onstatechange = () => {
           if (installingWorker.state === 'installed') {
             if (navigator.serviceWorker.controller) {
-              // At this point, the updated precached content has been fetched,
-              // but the previous service worker will still serve the older
-              // content until all client tabs are closed.
-              console.log(
-                'New content is available and will be used when all ' +
-                  'tabs for this page are closed. See https://cra.link/PWA.'
-              );
+              // The new version is downloaded. The old one keeps running until
+              // the user accepts, or until the app is opened again.
+              console.log('New content is available.');
 
               // Execute callback
               if (config && config.onUpdate) {
@@ -101,6 +135,10 @@ function registerValidSW(swUrl, config) {
           }
         };
       };
+      registration.onupdatefound = watchInstall;
+      // The browser also checks on its own when a page opens, and that download
+      // can start before we get here.
+      watchInstall();
     })
     .catch((error) => {
       console.error('Error during service worker registration:', error);

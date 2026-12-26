@@ -12,6 +12,19 @@
     <link rel="stylesheet" href="https://use.typekit.net/oft7ueo.css" />
   </noscript>
 
+  <script>
+    // A page left over from an old version asks for files that are gone, which
+    // is a blank screen. Get the current page instead, at most every 10 seconds.
+    addEventListener("error", function (event) {
+      var url = event.target && (event.target.src || event.target.href);
+      if (!url || url.indexOf(location.origin + "/assets/") !== 0) return;
+      try {
+        if (Date.now() - sessionStorage.getItem("assetReload") < 10000) return;
+        sessionStorage.setItem("assetReload", Date.now());
+      } catch (e) { return; }
+      location.reload();
+    }, true);
+  </script>
   <script src="/newrelic-loader.js"></script>
   <link rel="icon" href="/favicon.ico" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

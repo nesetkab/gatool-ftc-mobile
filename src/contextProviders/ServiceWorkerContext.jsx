@@ -12,10 +12,9 @@ export const useServiceWorker = () => {
     }, [])
 
     const reloadPage = useCallback(() => {
-        waitingWorker?.postMessage({ type: "SKIP_WAITING" })
         setShowReload(false)
         setShowReloaded(true)
-        window.location.reload()
+        serviceWorkerRegistration.switchToWorker(waitingWorker)
     }, [waitingWorker])
 
     useEffect(() => {

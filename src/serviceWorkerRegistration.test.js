@@ -119,3 +119,63 @@ describe("serviceWorkerRegistration – unregister()", () => {
     expect(clearIntervalSpy).not.toHaveBeenCalled();
   });
 });
+
+describe("switching to a new version", () => {
+  let container;
+  let reload;
+
+  beforeEach(() => {
+    vi.resetModules();
+    vi.useFakeTimers();
+    vi.stubEnv("PROD", true);
+    container = new EventTarget();
+    container.controller = {};
+    vi.stubGlobal("navigator", { serviceWorker: container });
+    reload = vi.fn();
+    vi.stubGlobal("location", { hostname: "ga.nesetk.com", origin: "https://ga.nesetk.com", href: "https://ga.nesetk.com/", reload });
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.useRealTimers();
+  });
+
+  it("starts a version that was left waiting, and reloads once it is in charge", async () => {
+    const waiting = Object.assign(new EventTarget(), { state: "installed", postMessage: vi.fn() });
+    container.register = vi.fn().mockResolvedValue({ waiting });
+    const { register } = await import("./serviceWorkerRegistration");
+    // The page is already loaded here, as it is when the offline copy opens.
+    expect(document.readyState).toBe("complete");
+    register({});
+    await vi.waitFor(() => expect(waiting.postMessage).toHaveBeenCalledWith({ type: "SKIP_WAITING" }));
+    expect(reload).not.toHaveBeenCalled();
+    waiting.state = "activating";
+    waiting.dispatchEvent(new Event("statechange"));
+    expect(reload).not.toHaveBeenCalled();
+    waiting.state = "activated";
+    waiting.dispatchEvent(new Event("statechange"));
+    vi.advanceTimersByTime(5000);
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it("does not reload in the middle of a match when the switch took too long", async () => {
+    const waiting = Object.assign(new EventTarget(), { state: "installed", postMessage: vi.fn() });
+    container.register = vi.fn().mockResolvedValue({ waiting });
+    const { register } = await import("./serviceWorkerRegistration");
+    register({});
+    await vi.advanceTimersByTimeAsync(60_000);
+    waiting.state = "activated";
+    waiting.dispatchEvent(new Event("statechange"));
+    expect(reload).not.toHaveBeenCalled();
+  });
+
+  it("does not reload when there is nothing new", async () => {
+    container.register = vi.fn().mockResolvedValue({ waiting: null, update: vi.fn() });
+    const { register } = await import("./serviceWorkerRegistration");
+    register({});
+    await vi.advanceTimersByTimeAsync(5000);
+    container.dispatchEvent(new Event("controllerchange"));
+    expect(reload).not.toHaveBeenCalled();
+  });
+});
