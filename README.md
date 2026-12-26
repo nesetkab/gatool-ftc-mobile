@@ -14,6 +14,7 @@ More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They
 - Focus mode, top right on Announce and Play-by-play, hides both bottom bars.
 - Play-by-play fits all four robots on one screen, in field order.
 - Cheat sheet is a tab, with scoring, a word list and a field map as text instead of one wide picture. The team flashcards are gone.
+- Dad jokes in More, mostly about robots, for when the field is down.
 - Schedule filters by team or upcoming, and jumps straight to Announce.
 - Ranks, teams, scores, bracket and cheat sheet all fit or scroll on a 320px screen.
 - The screen stays on while Announce or Play-by-play is open.
