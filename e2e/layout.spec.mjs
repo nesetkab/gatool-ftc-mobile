@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { event, more, openEvent, tab } from "./event.mjs";
+import { more, openEvent, tab } from "./event.mjs";
 
 test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) => {
   await openEvent(page);
@@ -13,7 +13,7 @@ test("no page scrolls sideways and the bars stay easy to tap", async ({ page }) 
     await tab(page, name);
     await check(name);
   }
-  for (const name of ["Setup", "Teams", "Playoffs", "Awards", "Stats", "Play-by-play", "Emcee numbers", "Dad jokes"]) {
+  for (const name of ["Setup", "Teams", "Playoffs", "Stats", "Dad jokes"]) {
     await more(page, name);
     await check(name);
   }
@@ -46,9 +46,10 @@ test("the match bar is centered", async ({ page }) => {
 test("the cheat sheet fits the screen", async ({ page }) => {
   await openEvent(page);
   await tab(page, "Cheat sheet");
-  for (const [part, text] of [["Scoring", "Pollinator 2: 7 tips"], ["Terms", "Nectar"], ["Field", "Audience"]]) {
+  for (const [part, text] of [["Scoring", "Pollinator 2: 7 tips"], ["Terms", "Nectar"], ["Field", null]]) {
     await page.getByRole("button", { name: part, exact: true }).click();
-    await expect(page.getByText(text, { exact: true })).toBeAttached();
+    if (text) await expect(page.getByText(text, { exact: true })).toBeAttached();
+    else await expect(page.getByRole("img", { name: /BIOBUZZ field/ })).toBeVisible();
     const { scroll, client } = await page
       .locator("main")
       .evaluate((main) => ({ scroll: main.scrollWidth, client: main.clientWidth }));
@@ -75,15 +76,16 @@ test("a dad joke fits the screen and keeps its place", async ({ page }) => {
   await expect(page.locator(".m-joke-count")).toHaveText(/^2 of/);
 });
 
-test("each alliance keeps its side on every page", async ({ page }) => {
+test("each alliance keeps its side everywhere", async ({ page }) => {
   await openEvent(page);
   const scores = page.locator(".m-score");
   const intro = await scores.innerText();
   await page.getByRole("button", { name: "Glance" }).click();
   await expect(page.locator(".m-tile")).toHaveCount(4);
   expect(await scores.innerText()).toBe(intro);
-  await more(page, "Play-by-play");
-  expect(await scores.innerText()).toBe(intro);
+  await tab(page, "Schedule");
+  await page.getByLabel("Qualification 1 score details").click();
+  expect(await page.getByRole("dialog").locator(".m-score").innerText()).toBe(intro);
 });
 
 test("glance fits, opens a team, and focus clears the bars", async ({ page }) => {
@@ -157,29 +159,47 @@ test("no page scrolls sideways or hides its main action", async ({ page }) => {
   await page.getByRole("button", { name: "Bracket", exact: true }).click();
   await expect(page.locator(".gatool-playoff-bracket")).toBeVisible();
 
-  await more(page, "Awards");
-  await fits("Awards");
-  await page.getByLabel("Search teams").fill("shadow");
-  await page.getByRole("button", { name: /33748/ }).click();
-  await expect(page.getByRole("dialog")).toContainText("Shadow Hawks");
-  await page.getByRole("button", { name: /Congratulations/ }).click();
-
   await more(page, "Stats");
   await expect(page.locator(".m-record")).toHaveCount(2);
   await fits("Stats");
 });
 
-test("emcee can change matches and keeps the sides", async ({ page }) => {
+test("the score breakdown and the foul lookup fit", async ({ page }) => {
   await openEvent(page);
-  await more(page, "Emcee");
-  await expect(page.locator(".davidPriceQuals")).toHaveText("1");
-  await page.getByRole("button", { name: "Next match" }).click();
-  await expect(page.locator(".davidPriceQuals")).toHaveText("2");
-  await page.getByLabel("Jump to match").selectOption(String(event.qual.schedule.length + 1));
-  const sides = page.locator(".m-emcee-side");
-  await expect(sides.first()).toHaveClass(/blue/);
-  await expect(sides.first()).toContainText("39315");
-  await page.getByRole("button", { name: "Focus mode" }).click();
-  await expect(page.locator(".m-matchbar")).toBeHidden();
-  await expect(sides.first()).toBeInViewport({ ratio: 1 });
+  const dialog = page.getByRole("dialog");
+  const fits = () => dialog.locator(".modal-body").evaluate((body) => body.scrollWidth - body.clientWidth);
+
+  await tab(page, "Schedule");
+  await page.getByLabel("Qualification 27 score details").click();
+  await expect(dialog.getByRole("region", { name: "Teleop" })).toContainText("643 tips");
+  await expect(dialog.locator(".m-score-side").first()).toContainText("44");
+  expect(await fits()).toBeLessThanOrEqual(0);
+  await dialog.getByRole("button", { name: "Close" }).click();
+
+  await tab(page, "Announce");
+  await page.getByRole("button", { name: "Look up a foul" }).click();
+  await page.getByLabel("Search rules").fill("pin");
+  await dialog.locator("summary").click();
+  await expect(dialog).toContainText("more than 3 seconds");
+  expect(await fits()).toBeLessThanOrEqual(0);
+});
+
+test("laptop pages lead to announce on a phone", async ({ page }) => {
+  await openEvent(page);
+  await page.goto("/playbyplay");
+  await expect(page).toHaveURL(/announce/);
+});
+
+test("a page opens at the top, and where it was left the second time", async ({ page }) => {
+  await openEvent(page);
+  const scrollTop = () => page.locator("main").evaluate((main) => main.scrollTop);
+  await tab(page, "Schedule");
+  await expect(page.locator(".m-match-row").last()).toBeAttached();
+  await page.locator("main").evaluate((main) => main.scrollTo(0, 900));
+  await page.waitForTimeout(200);
+  await tab(page, "Ranks");
+  await expect(page.locator(".m-ranks li").first()).toBeInViewport();
+  expect(await scrollTop()).toBe(0);
+  await tab(page, "Schedule");
+  await expect.poll(scrollTop).toBe(900);
 });

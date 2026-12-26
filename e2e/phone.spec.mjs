@@ -24,20 +24,6 @@ test("announces a match and moves to the next one", async ({ page }) => {
   await expect(page.locator(".m-team-number").first()).toHaveText("25976");
 });
 
-test("fits all four robots on one play-by-play screen", async ({ page }) => {
-  await openEvent(page);
-  await more(page, "Play-by-play");
-  await expect(page.locator(".m-robot")).toHaveCount(4);
-  // Match 27 is late enough to have the extra "RP to climb" row.
-  for (const match of ["1", "27"]) {
-    await page.getByLabel("Jump to match").selectOption(match);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(`Qualification ${match}`);
-    const lastRobot = await page.locator(".m-robot").last().boundingBox();
-    const matchBar = await page.locator(".m-matchbar").boundingBox();
-    expect.soft(lastRobot.y + lastRobot.height, `match ${match}`).toBeLessThanOrEqual(matchBar.y);
-  }
-});
-
 test("jumps to a playoff match and shows alliances", async ({ page }) => {
   await openEvent(page);
   await page.getByLabel("Jump to match").selectOption(String(event.qual.schedule.length + 1));
@@ -63,8 +49,8 @@ test("filters the schedule, opens scores, and jumps to announce", async ({ page 
   await page.getByLabel("Filter by team number").fill("");
 
   await page.getByLabel("Qualification 5 score details").click();
-  await expect(page.getByText("Score Details for Qualification 5")).toBeVisible();
-  await page.getByRole("button", { name: "Done" }).click();
+  await expect(page.getByRole("dialog").getByRole("heading", { level: 1 })).toHaveText("Qualification 5");
+  await page.getByRole("button", { name: "Close" }).click();
 
   await page.getByLabel("Announce Qualification 12").click();
   await expect(page).toHaveURL(/announce/);
