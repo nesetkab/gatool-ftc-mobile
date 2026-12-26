@@ -12,6 +12,7 @@ More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They
 - Tabs at the bottom, next to a match bar with previous, jump and next.
 - Announce has two views. Intro is one card per team in reading order. Glance is all four robots at once, and a tap opens one of them.
 - Match timer: hold the screen on Announce while you count down, and let go to start it. It shows auto, the 8 second transition and teleop, and keeps going on the other tabs.
+- Things move: matches slide in, the hive on the cheat sheet tips. It all stops when the phone is set to reduce motion.
 - Focus mode, top right on Announce, hides both bottom bars.
 - Play-by-play, emcee numbers and awards are laptop only. Announce covers them on a phone.
 - Cheat sheet is a tab, with a small drawing for every score and term instead of one wide picture. The team flashcards are gone.
