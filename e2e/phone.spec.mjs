@@ -103,3 +103,48 @@ test("keeps the desktop tables on a laptop", async ({ browser }) => {
   await expect(page.locator(".m-tabbar")).toHaveCount(0);
   await context.close();
 });
+
+test("hold the screen, let go, and the match clock runs", async ({ page, browserName }) => {
+  await openEvent(page);
+  await page.getByRole("button", { name: "Glance" }).click();
+  const tile = page.getByRole("button", { name: /8400/ });
+  await expect(tile).toBeVisible();
+  const box = await tile.boundingBox();
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+
+  // Chrome can send a real finger. WebKit only has a mouse here.
+  let down = async () => { await page.mouse.move(x, y); await page.mouse.down(); };
+  let up = () => page.mouse.up();
+  if (browserName === "chromium") {
+    const finger = await page.context().newCDPSession(page);
+    const touch = (type, touchPoints) => finger.send("Input.dispatchTouchEvent", { type, touchPoints });
+    down = () => touch("touchStart", [{ x, y }]);
+    up = async () => {
+      // It drifts while the announcer counts down.
+      for (const drift of [5, 20, 45]) await touch("touchMove", [{ x: x - drift, y: y + drift }]);
+      await touch("touchEnd", []);
+    };
+  }
+  await down();
+  await expect(page.getByText("Let go to start", { exact: true })).toBeVisible();
+  await expect(page.getByRole("timer")).toHaveCount(0);
+  await up();
+  await expect(page.getByText("Let go to start", { exact: true })).toBeHidden();
+  const clock = page.getByRole("timer");
+  await expect(clock).toHaveText(/^2:(30|2\d)$/);
+  await expect(page.locator(".m-tile--open")).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Qualification 1");
+
+  await page.clock.fastForward(31_000);
+  await expect(clock).toHaveText(/^0:0[1-7]$/);
+  await page.clock.fastForward(10_000);
+  await expect(clock).toHaveText(/^1:5\d$/);
+
+  // It keeps going on other tabs and after a reload.
+  await tab(page, "Cheat sheet");
+  await expect(page.getByRole("link", { name: /^Teleop 1:/ })).toBeVisible();
+  await page.waitForTimeout(500);
+  await page.reload();
+  await page.getByRole("link", { name: /^Teleop 1:/ }).click();
+  await expect(clock).toHaveText(/^1:[45]\d$/, { timeout: 30_000 });
+});

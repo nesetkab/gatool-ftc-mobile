@@ -17,6 +17,17 @@ for (const colorScheme of ["light", "dark"]) {
     await page.getByRole("button", { name: "Glance" }).click();
     await page.waitForTimeout(300);
     await save(page, `${colorScheme}-glance`);
+    const tile = await page.getByRole("button", { name: /33748/ }).boundingBox();
+    await page.mouse.move(tile.x + 60, tile.y + 60);
+    await page.mouse.down();
+    await page.waitForTimeout(600);
+    await save(page, `${colorScheme}-hold`);
+    await page.mouse.up();
+    await page.clock.fastForward(100_000);
+    await page.waitForTimeout(1200);
+    await save(page, `${colorScheme}-timer`);
+    await page.getByRole("button", { name: "Stop the timer" }).click();
+    await page.getByRole("button", { name: "Stop the timer" }).click();
     await page.getByRole("button", { name: /33748/ }).click();
     await page.waitForTimeout(300);
     await save(page, `${colorScheme}-glance-open`);
