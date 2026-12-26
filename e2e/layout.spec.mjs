@@ -122,6 +122,19 @@ test("glance fits, opens a team, and focus clears the bars", async ({ page }) =>
   await expect(tiles.first()).toBeVisible({ timeout: 30_000 });
 });
 
+test("intro cards use the whole width, one below the other", async ({ page }) => {
+  await openEvent(page);
+  const screen = await page.locator("main").evaluate((main) => main.clientWidth);
+  const boxes = await page.locator(".m-team").evaluateAll((cards) =>
+    cards.map((card) => card.getBoundingClientRect()).map(({ top, bottom, width }) => ({ top, bottom, width }))
+  );
+  expect(boxes).toHaveLength(4);
+  boxes.forEach(({ top, width }, index) => {
+    expect(width).toBeGreaterThan(screen * 0.9);
+    if (index > 0) expect(top).toBeGreaterThanOrEqual(boxes[index - 1].bottom);
+  });
+});
+
 test("no page scrolls sideways or hides its main action", async ({ page }) => {
   await openEvent(page);
   const main = page.locator("main");
@@ -139,7 +152,7 @@ test("no page scrolls sideways or hides its main action", async ({ page }) => {
 
   await more(page, "Playoffs");
   await expect(page.getByRole("heading", { name: "Upper bracket, round 1" })).toBeVisible();
-  await expect(page.locator(".m-alliance")).toHaveCount(6);
+  await expect(page.locator(".m-seed")).toHaveCount(6);
   await fits("Playoffs");
   await page.getByRole("button", { name: "Bracket", exact: true }).click();
   await expect(page.locator(".gatool-playoff-bracket")).toBeVisible();
