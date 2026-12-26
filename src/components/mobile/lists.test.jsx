@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { commonFoulsFTC } from "../../data/foulsFTC";
+import { scoring, terms } from "../../data/biobuzz";
+import { iconNames } from "./GameIcon";
 import FoulRows, { calm } from "./FoulRows";
 import PhoneStats, { groupRecords } from "./PhoneStats";
 import PlayoffList, { roundName } from "./PlayoffList";
@@ -118,5 +120,12 @@ describe("FoulRows", () => {
     expect(new Set(codes).size).toBe(codes.length);
     expect(calm("ROBOTS on the FIELD.")).toBe("Robots on the field.");
     expect(calm("VERBAL WARNING. MAJOR FOUL at a FIRST event.")).toBe("Verbal warning. Major foul at a FIRST event.");
+  });
+});
+
+describe("GameIcon", () => {
+  it("has a drawing for every tile, and no spare ones", () => {
+    const used = new Set([...scoring, ...terms].flatMap(({ tiles }) => tiles.map(([icon]) => icon)));
+    expect([...used].sort()).toEqual([...iconNames].sort());
   });
 });

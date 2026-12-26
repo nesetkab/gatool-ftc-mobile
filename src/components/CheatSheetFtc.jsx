@@ -1,31 +1,60 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { commonFoulsFTC } from "../data/foulsFTC";
+import GameIcon from "./mobile/GameIcon";
 import FoulRows from "./mobile/FoulRows";
 import field from "../assets/biobuzz-field.webp";
 import { checkedThrough, manualUrl, scoring, terms } from "../data/biobuzz";
 
-function Sections({ sections, className }) {
+/** Points as pictures: what it looks like, what it is worth, what it is called. */
+const Scoring = () =>
+  scoring.map(({ title, tiles, note }) => (
+    <section key={title} className="m-tiles-section">
+      <h2>{title}</h2>
+      <div className="m-tiles">
+        {tiles.map(([icon, name, value, small]) => (
+          <div key={name} className="m-game-tile">
+            <GameIcon name={icon} />
+            <b className="m-game-value">{value}</b>
+            <span>{name}</span>
+            {small && <small>{small}</small>}
+          </div>
+        ))}
+      </div>
+      {note && <p>{note}</p>}
+    </section>
+  ));
+
+/** A picture and a name. The words come up when one is tapped. */
+export function GameTerms() {
+  const [open, setOpen] = useState(null);
+  const sections = terms.map(({ title, tiles }) => (
+    <section key={title} className="m-tiles-section">
+      <h2>{title}</h2>
+      <div className="m-tiles">
+        {tiles.map(([icon, name, meaning]) => (
+          <Fragment key={name}>
+            <button
+              type="button"
+              className="m-game-tile"
+              aria-expanded={open === name}
+              onClick={() => setOpen(open === name ? null : name)}
+            >
+              <GameIcon name={icon} />
+              <span>{name}</span>
+            </button>
+            {open === name && <p className="m-game-meaning">{meaning}</p>}
+          </Fragment>
+        ))}
+      </div>
+    </section>
+  ));
   return (
-    <div className={className}>
-      {sections.map(({ title, rows, note }) => (
-        <section key={title}>
-          <h2>{title}</h2>
-          <dl>
-            {rows.map(([name, value]) => (
-              <div key={name}>
-                <dt>{name}</dt>
-                <dd>{value}</dd>
-              </div>
-            ))}
-          </dl>
-          {note && <p>{note}</p>}
-        </section>
-      ))}
-    </div>
+    <>
+      <p className="m-tiles-hint">Tap one to see what it means.</p>
+      {sections}
+    </>
   );
 }
-
-export const GameTerms = () => <Sections sections={terms} className="m-terms" />;
 
 const FieldMap = () => (
   <img
@@ -38,7 +67,7 @@ const FieldMap = () => (
 );
 
 const panels = {
-  Scoring: () => <Sections sections={scoring} className="m-points" />,
+  Scoring,
   Fouls: () => <FoulRows fouls={commonFoulsFTC} />,
   Terms: GameTerms,
   Field: FieldMap,

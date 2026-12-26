@@ -1140,48 +1140,47 @@ summary.m-foul::-webkit-details-marker { display: none; }
 .m-cheats { padding-top: 10px; }
 .m-cheats-tabs { max-width: 420px; }
 
-.m-points,
-.m-terms,
-.m-cheats-source { text-align: left; }
-.m-points section,
-.m-terms section { padding-top: 14px; }
+.m-cheats-source { margin: 16px 0; color: var(--m-quiet); font-size: 0.875rem; text-align: left; }
 
-.m-points h2,
-.m-terms h2 {
-  margin: 0 0 2px;
-  font-size: 1rem;
-  font-weight: 700;
+.m-tiles-hint { margin: 12px 0 -6px; color: var(--m-quiet); font-size: 0.875rem; text-align: left; }
+.m-tiles-section { text-align: left; }
+.m-tiles-section h2 { margin: 18px 0 8px; font-size: 1rem; font-weight: 700; }
+.m-tiles-section p { margin: 8px 0 0; color: var(--m-quiet); font-size: 0.875rem; }
+
+/* dense: an open meaning takes a full row, and the tiles after it fill the gap. */
+.m-tiles {
+  display: grid;
+  grid-auto-flow: dense;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
 }
 
-.m-points dl,
-.m-terms dl { margin: 0; }
-.m-points dt,
-.m-points dd,
-.m-terms dt,
-.m-terms dd { margin: 0; }
-
-.m-points dl > div {
+.m-game-tile {
   display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 7px 0;
-  border-bottom: 1px solid var(--m-line);
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 12px 6px 10px;
+  border: 1px solid var(--m-line);
+  border-radius: 10px;
+  background: var(--m-surface);
+  color: inherit;
+  line-height: 1.2;
+  text-align: center;
 }
 
-.m-points dt { font-weight: 400; }
-.m-points dd { flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
-.m-points p,
-.m-cheats-source { margin: 8px 0 0; color: var(--m-quiet); font-size: 0.875rem; }
-.m-cheats-source { margin: 16px 0; }
+.m-game-tile[aria-expanded="true"] { border-color: var(--m-accent); }
+.m-game-tile span { font-size: 0.9375rem; font-weight: 600; }
+.m-game-tile small { color: var(--m-quiet); font-size: 0.75rem; }
+.m-game-icon { width: 56px; height: 56px; margin-bottom: 4px; }
+.m-game-value { font-size: 1.375rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
 
-.m-terms section { break-inside: avoid; }
-.m-terms dl > div { padding: 7px 0; border-bottom: 1px solid var(--m-line); }
-.m-terms dt { font-weight: 700; }
-
-@media (min-width: 640px) {
-  .m-points,
-  .m-terms { columns: 2; column-gap: 32px; }
-  .m-points section { break-inside: avoid; }
+.m-tiles .m-game-meaning {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 2px 4px 8px;
+  color: inherit;
+  font-size: 1rem;
 }
 
 .is-phone img.m-map { display: block; width: 100%; max-width: min(520px, calc(100dvh - 160px)); height: auto; margin: 12px auto 0; border-radius: 8px; }

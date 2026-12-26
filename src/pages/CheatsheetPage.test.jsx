@@ -100,7 +100,7 @@ describe("CheatsheetPage", () => {
     setupMocks({ ftcMode: { value: "FTCOnline" } });
     render(<CheatsheetPage />);
     for (const word of ["Pollen", "Nectar", "Hive", "Flower", "Garden", "Surrogate"]) {
-      expect(screen.getByText(word, { selector: "dt" })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: word })).toBeInTheDocument();
     }
   });
 
@@ -109,9 +109,13 @@ describe("CheatsheetPage", () => {
     setupMocks({ ftcMode: { value: "FTCOnline" } });
     render(<CheatsheetPage />);
     expect(screen.queryByAltText("Cheatsheet")).not.toBeInTheDocument();
-    expect(screen.getByText("Pollinator 2: 7 tips")).toBeInTheDocument();
+    expect(screen.getByText("Pollinator 2")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Terms" }));
+    expect(screen.queryByText(/Yellow ball/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Pollen" }));
     expect(screen.getByText(/Yellow ball/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Pollen" }));
+    expect(screen.queryByText(/Yellow ball/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Field" }));
     expect(screen.getByRole("img", { name: /BIOBUZZ field/ })).toBeInTheDocument();
     expect(screen.getByText("Download the Cheat Sheet")).toBeInTheDocument();
