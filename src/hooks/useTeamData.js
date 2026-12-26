@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import _ from "lodash";
 import moment from "moment";
 import calculateBlueBanners from "../utils/calculateBlueBanners";
@@ -171,6 +172,10 @@ export function useTeamData(deps, opts = {}) {
   // switch in App.jsx, so we must re-read it for every fetch.
   const signal = () => getEventSignal?.();
 
+  // Signal of the newest team list load. teamListLoading can still name a load
+  // that a newer loadEvent has already aborted, and that one must not block us.
+  const teamListSignal = useRef(null);
+
   /**
    * Fetches TBA teams for an offseason event.
    */
@@ -241,13 +246,24 @@ export function useTeamData(deps, opts = {}) {
    *   (used by world champs, offline, and Cheesy Arena modes)
    */
   async function getTeamList(adHocTeamList) {
+    try {
+      await loadTeamList(adHocTeamList);
+    } catch (error) {
+      // Aborted means a newer load has taken over, so there is nothing to do.
+      if (error?.name !== "AbortError") throw error;
+    }
+  }
+
+  async function loadTeamList(adHocTeamList) {
     if (
       (teamListLoading === "" ||
-        teamListLoading !== selectedEvent?.value?.name) &&
+        teamListLoading !== selectedEvent?.value?.name ||
+        teamListSignal.current?.aborted) &&
       (selectedEvent?.value?.code !== "OFFLINE" || adHocTeamList)
     ) {
       console.log(`Fetching team list for ${selectedEvent?.value?.name}...`);
       setTeamListLoading(selectedEvent?.value?.name);
+      teamListSignal.current = signal();
 
       // Epoch guard: capture a token so we can detect if a newer fetch superseded us
       const epoch = epochGuard?.next();

@@ -278,6 +278,29 @@ describe("useTeamData (FRC) — getTeamList", () => {
     });
   });
 
+  it("loads again when the load that is still marked as running was aborted", async () => {
+    stubAwardsAndHistoryEmpty();
+    setSelection({ event: { code: "MAWOR", name: "Worcester", type: "DistrictEvent" } });
+    server.use(http.get(`${BASE}/:year/teams`, () => HttpResponse.json(loadFixture("2026-MAWOR-teams"))));
+    let controller = new AbortController();
+    const deps = makeDeps({ getEventSignal: () => controller.signal });
+    const { result, rerender } = renderHookWithProviders(() => useTeamData(deps));
+
+    const first = result.current.getTeamList();
+    // The page has rendered "loading", then a second loadEvent aborts the first.
+    deps.teamListLoading = "Worcester";
+    rerender();
+    await result.current.getTeamList();
+    expect(deps.setTeamList).not.toHaveBeenCalled();
+    controller.abort();
+    controller = new AbortController();
+    const second = result.current.getTeamList();
+
+    await expect(first).resolves.toBeUndefined();
+    await second;
+    expect(deps.setTeamList).toHaveBeenCalledTimes(1);
+  });
+
   it("degrades gracefully when the FRC teams endpoint returns 503", async () => {
     setSelection({
       event: {
