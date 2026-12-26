@@ -230,7 +230,7 @@ describe("PhoneNavigation", () => {
     nav("/", { onHelp });
     fireEvent.click(screen.getByRole("button", { name: "More" }));
     const sheet = within(screen.getByRole("dialog"));
-    for (const name of ["Setup", "Teams", "Alliance selection", "Awards", "Stats", "Play-by-play", "Emcee numbers"]) {
+    for (const name of ["Setup", "Teams", "Alliance selection", "Awards", "Stats", "Play-by-play", "Emcee numbers", "Dad jokes"]) {
       expect(sheet.getByRole("link", { name })).toBeInTheDocument();
     }
     expect(sheet.getByText(/Arthur Rosa & James Lockman/)).toBeInTheDocument();

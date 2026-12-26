@@ -5,6 +5,7 @@ import {
   Calendar3,
   ArrowsFullscreen,
   CardList,
+  EmojiLaughing,
   Eye,
   Flag,
   FullscreenExit,
@@ -112,6 +113,7 @@ export default function PhoneNavigation({
     { to: "/stats", label: "Stats", Icon: Flag, state: ready.stats },
     { to: "/playbyplay", label: "Play-by-play", Icon: Speedometer, state: ready.announce },
     { to: "/emcee", label: "Emcee numbers", Icon: Gift },
+    { to: "/jokes", label: "Dad jokes", Icon: EmojiLaughing },
   ];
   const activeMore = more.find((page) => page.to === pathname);
   const pageName =

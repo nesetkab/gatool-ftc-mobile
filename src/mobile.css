@@ -1147,6 +1147,33 @@
   font-size: min(11vw, 60px);
 }
 
+.m-joke {
+  display: flex;
+  flex-direction: column;
+  max-width: 640px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: 16px 16px 12px;
+  text-align: center;
+}
+
+.m-joke-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: 20px;
+}
+
+.m-joke-text p { margin: 0; text-wrap: balance; }
+.m-joke-setup { font-size: 1.625rem; line-height: 1.25; }
+.m-joke-punchline { font-size: 2rem; font-weight: 700; line-height: 1.2; }
+.m-joke-count { margin: 12px 0; color: var(--m-quiet); font-variant-numeric: tabular-nums; }
+
+.m-joke-buttons { display: flex; gap: 8px; }
+.m-joke-buttons .m-button { flex: 1; min-height: 52px; border-color: var(--m-line); }
+.m-joke-buttons .m-joke-next { flex: 2; border-color: transparent; background: #14713a; color: #ffffff; }
+
 /* IBM Plex Sans has uneven space above and below. Trim it, so the letters get
    centered and not the space around them. Last in the file, because the trimmed
    text needs its own padding. */

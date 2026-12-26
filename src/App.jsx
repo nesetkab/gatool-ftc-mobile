@@ -14,6 +14,7 @@ import AllianceSelectionPage from "./pages/AllianceSelectionPage";
 import AwardsPage from "./pages/AwardsPage";
 import StatsPage from "./pages/StatsPage";
 import CheatsheetPage from "./pages/CheatsheetPage";
+import DadJokesPage from "./pages/DadJokesPage";
 import EmceePage from "./pages/EmceePage";
 import Developer from "./pages/Developer";
 import {
@@ -2658,6 +2659,8 @@ function App() {
                   <CheatsheetPage />
                 }
               />
+
+              <Route path="/jokes" element={<DadJokesPage />} />
 
               <Route
                 path="/emcee"
