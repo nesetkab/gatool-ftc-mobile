@@ -182,4 +182,29 @@ describe("extendFTCPlayoffScheduleWithPartialMatches", () => {
     const s4Red = s4.teams.filter((t) => t.station.startsWith("Red")).map((t) => t.teamNumber).sort();
     expect(s4Red).toEqual([200, 201]);
   });
+
+  describe("second final in a six alliance bracket", () => {
+    const teams = (red, blue) => [
+      { teamNumber: red, station: "Red1" },
+      { teamNumber: blue, station: "Blue1" },
+    ];
+    // 1 is undefeated. 2 already lost a series on the way to the final.
+    const semifinal = makeFtcMatch(7, { teams: teams(1, 2) });
+    const lower = makeFtcMatch(9, { teams: teams(2, 3) });
+    const finals = (result) =>
+      extendFTCPlayoffScheduleWithPartialMatches(
+        [semifinal, lower, makeFtcMatch(10, { teams: teams(1, 2), ...result })],
+        6
+      ).filter((match) => match.series > 10);
+
+    it("is not added when the undefeated alliance wins", () => {
+      expect(finals({ redWins: true, blueWins: false })).toEqual([]);
+    });
+
+    it("is added when the undefeated alliance takes its first loss", () => {
+      const [second] = finals({ scoreRedFinal: 50, scoreBlueFinal: 100, redWins: false, blueWins: true });
+      expect(second.description).toContain("Final 2");
+      expect(second.teams).toHaveLength(2);
+    });
+  });
 });

@@ -221,6 +221,7 @@ export function extendFTCPlayoffScheduleWithPartialMatches(
     .filter((s) => bySeries[s]?.length > 0)
     .sort((a, b) => a - b);
 
+  const teamsWithLoss = new Set();
   for (const seriesNum of seriesNumbersWithMatches) {
     const matchesInSeries = bySeries[seriesNum];
     const lastMatchInSeries = _.maxBy(
@@ -241,6 +242,12 @@ export function extendFTCPlayoffScheduleWithPartialMatches(
     const winnerTeams = getTeamsForAlliance(lastMatchInSeries, winnerColor);
     const loserTeams = getTeamsForAlliance(lastMatchInSeries, loserColor);
     if (winnerTeams.length === 0 && loserTeams.length === 0) continue;
+
+    // Double elimination: a finals loser that has already lost once is out, so
+    // there is no next final to add.
+    const loserIsOut = loserTeams.some((team) => teamsWithLoss.has(team.teamNumber));
+    loserTeams.forEach((team) => teamsWithLoss.add(team.teamNumber));
+    if (loserIsOut && mc.description?.startsWith("Final")) continue;
 
     // Propagate winner to winnerTo (create target series match if not present – e.g. Series 5 when API only has 1–4)
     // Do not overwrite if the target match already has real API team data at that station
