@@ -99,6 +99,8 @@ export function AnnounceCard({
   selectedEvent,
   eventNames,
   remapNumberToString,
+  action = null,
+  children = null,
 }) {
   const settings = useSettings();
   const champLevel = selectedEvent?.value?.champLevel;
@@ -119,6 +121,7 @@ export function AnnounceCard({
         </span>
         {team.updates?.sayNumber && <span className="m-team-say">{team.updates.sayNumber}</span>}
         {showRank && <RankBadge rank={team.rank} allianceCount={allianceCount} label="Rank " />}
+        {action}
       </header>
       <div className="m-team-body">
         <h2 className="m-team-name">{teamField(team, "nameShort")}</h2>
@@ -130,6 +133,7 @@ export function AnnounceCard({
         )}
         <RobotAndSponsors team={team} atChamps={atChamps} settings={settings} />
         <Honors team={team} atChamps={atChamps} showChampsStats={settings.showChampsStats} />
+        {children}
         <Awards awards={awards} eventNames={eventNames} />
         {isOn(settings.showNotesAnnounce) && team.updates?.teamNotesLocal && (
           <div

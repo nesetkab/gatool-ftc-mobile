@@ -48,6 +48,7 @@ import "./mobile.css";
 import { useHotkeys } from "react-hotkeys-hook";
 import { useNotifications } from "hooks/useNotifications";
 import useIsPhone from "hooks/useIsPhone";
+import { PhoneViewProvider, usePhoneViewState } from "./contexts/PhoneViewContext";
 import { useFirstRunDefaults } from "hooks/useFirstRunDefaults";
 import { useHighScores } from "hooks/useHighScores";
 import { useCommunityUpdates } from "hooks/useCommunityUpdates";
@@ -106,6 +107,7 @@ function LayoutsWithNavbar({
   const location = useLocation();
   const scrollContainerRef = useRef(null);
   const isPhone = useIsPhone();
+  const phoneView = usePhoneViewState(isPhone, location.pathname);
 
   // Scroll to top for pages that don't have scroll memory
   useEffect(() => {
@@ -119,8 +121,9 @@ function LayoutsWithNavbar({
 
   return (
     <ScrollContainerContext.Provider value={scrollContainerRef}>
+    <PhoneViewProvider value={phoneView}>
       <div
-        className={`app-layout-fixed${isPhone ? " is-phone" : ""}`}
+        className={`app-layout-fixed${isPhone ? " is-phone" : ""}${phoneView.focus ? " is-focus" : ""}`}
         style={{
           display: "flex",
           flexDirection: "column",
@@ -167,6 +170,7 @@ function LayoutsWithNavbar({
           </footer>
         )}
       </div>
+    </PhoneViewProvider>
     </ScrollContainerContext.Provider>
   );
 }

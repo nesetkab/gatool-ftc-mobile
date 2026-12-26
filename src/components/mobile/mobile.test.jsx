@@ -7,6 +7,8 @@ vi.mock("../../contexts/SettingsContext", () => ({ useSettings: () => settings.c
 vi.mock("../AuthWidget", () => ({ default: () => null }));
 
 import AnnounceCards from "./AnnounceCards";
+import GlanceGrid from "./GlanceGrid";
+import { PhoneViewProvider } from "../../contexts/PhoneViewContext";
 import PhoneNavigation from "./PhoneNavigation";
 import PlayByPlayGrid from "./PlayByPlayGrid";
 import RankList from "./RankList";
@@ -59,6 +61,35 @@ describe("AnnounceCards", () => {
   it("says so when playoff teams are not known yet", () => {
     show({ teamDetails: {} });
     expect(screen.getAllByText("Teams not set yet")).toHaveLength(2);
+  });
+});
+
+describe("GlanceGrid", () => {
+  const show = (props) => render(<GlanceGrid displayOrder={order} teamDetails={{ ...details, Red2: team(39315, { robotName: "Bumpy" }) }} showRank {...props} />);
+
+  it("shows number, name and robot of all four", () => {
+    show();
+    expect(screen.getAllByRole("button").map((tile) => tile.textContent))
+      .toEqual(["36546Team 36546", "39315Team 39315Bumpy", "28285Team 28285", "8400Team 8400"]);
+  });
+
+  it("opens one, swaps to another, and goes back", () => {
+    show({ EPA: [{ teamNumber: 39315, epa: { epa: { total_points: { mean: 36.339 } } } }] });
+    fireEvent.click(screen.getByRole("button", { name: /39315/ }));
+    expect(within(screen.getByRole("article")).getByText("Beehive")).toBeInTheDocument();
+    expect(screen.getByText("36.33")).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: /Team/ })).toHaveLength(3);
+    expect(screen.getByRole("button", { name: "Show all teams" })).toHaveFocus();
+    fireEvent.click(screen.getByRole("button", { name: /8400/ }));
+    expect(within(screen.getByRole("article")).getByRole("heading")).toHaveTextContent("Team 8400");
+    fireEvent.click(screen.getByRole("button", { name: "Show all teams" }));
+    expect(screen.queryByRole("article")).not.toBeInTheDocument();
+  });
+
+  it("does not open an empty station", () => {
+    show({ teamDetails: {} });
+    expect(screen.getAllByText("TBD")).toHaveLength(4);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 });
 
@@ -159,6 +190,29 @@ describe("PhoneNavigation", () => {
     expect(screen.getByRole("link", { name: /Ranks/ })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("link", { name: /Ranks/ })).toHaveTextContent("not loaded");
     expect(screen.getByRole("link", { name: "Change event" })).toHaveTextContent("Beehive Qualifier");
+  });
+
+  it("offers the view switch on Announce and focus only where it can be undone", () => {
+    const view = { announceView: "intro", setAnnounceView: vi.fn(), focus: false, setFocus: vi.fn() };
+    const at = (path) => render(
+      <MemoryRouter initialEntries={[path]}>
+        <PhoneViewProvider value={view}>
+          <PhoneNavigation ready={{}} isOnline ftcMode={{ value: "FTCOnline" }} selectedEvent={{ value: { name: "Beehive" } }} />
+        </PhoneViewProvider>
+      </MemoryRouter>
+    );
+    const announce = at("/announce");
+    fireEvent.click(screen.getByRole("button", { name: "Glance" }));
+    expect(view.setAnnounceView).toHaveBeenCalledWith("glance");
+    fireEvent.click(screen.getByRole("button", { name: "Focus mode" }));
+    expect(view.setFocus).toHaveBeenCalledWith(true);
+    announce.unmount();
+    const play = at("/playbyplay");
+    expect(screen.queryByRole("button", { name: "Glance" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Focus mode" })).toBeInTheDocument();
+    play.unmount();
+    at("/ranks");
+    expect(screen.queryByRole("button", { name: "Focus mode" })).not.toBeInTheDocument();
   });
 
   it("stays quiet before an event is picked", () => {

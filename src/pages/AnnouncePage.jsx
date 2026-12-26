@@ -14,6 +14,9 @@ import EventNotificationBanner from "components/EventNotificationBanner";
 import useIsPhone from "../hooks/useIsPhone";
 import useWakeLock from "../hooks/useWakeLock";
 import AnnounceCards from "../components/mobile/AnnounceCards";
+import GlanceGrid from "../components/mobile/GlanceGrid";
+import { usePhoneView } from "../contexts/PhoneViewContext";
+import { getPlayByPlayDisplayOrder } from "../utils/playByPlayDisplayOrder";
 import useScrollPosition from "../hooks/useScrollPosition";
 import { useScrollToTop } from "../contextProviders/ScrollContainerContext";
 import { getAllianceLookupEntry } from "../utils/allianceLookup";
@@ -55,13 +58,14 @@ function AnnouncePage({
   setEventBell,
   allianceSelectionArrays,
 }) {
-  const { selectedEvent, selectedYear, eventLabel, ftcMode, firstGlobalMode, teamList, qualSchedule, qualScheduleAllFields, playoffSchedule, practiceSchedule, offlinePlayoffSchedule, rankings, districtRankings, alliances, allianceCount, communityUpdates, currentMatch, remapNumberToString, remapStringToNumber, regionalEventDetail } = useEventData();
+  const { selectedEvent, selectedYear, eventLabel, ftcMode, firstGlobalMode, teamList, qualSchedule, qualScheduleAllFields, playoffSchedule, practiceSchedule, offlinePlayoffSchedule, rankings, districtRankings, alliances, allianceCount, communityUpdates, currentMatch, remapNumberToString, remapStringToNumber, regionalEventDetail, EPA } = useEventData();
   const { nextMatch, previousMatch, setMatchFromMenu, getSchedule, getRegionalEventDetail } = useEventActions();
-  const { hidePracticeSchedule, teamReduction, showInspection, usePullDownToUpdate, useSwipe, useScrollMemory, showQualsStats } = useSettings();
+  const { hidePracticeSchedule, teamReduction, showInspection, usePullDownToUpdate, useSwipe, useScrollMemory, showQualsStats, swapScreen } = useSettings();
   // Remember scroll position for Announce page
   useScrollPosition('announce', true, false, useScrollMemory);
   const scrollToTop = useScrollToTop();
   const isPhone = useIsPhone();
+  const { announceView } = usePhoneView();
   const phoneCards = isPhone && isFtcLayout(ftcMode);
   // Announcers look down between matches. Do not let the phone lock itself.
   useWakeLock(isPhone && Boolean(selectedEvent));
@@ -397,6 +401,19 @@ function AnnouncePage({
 
   const isByeMatch = Boolean(matchDetails?.description?.includes("Bye Match"));
 
+  const glance = phoneCards && announceView === "glance";
+  // Same sides as Play-by-play, so a robot is where it stands on the field.
+  const glanceOrder = getPlayByPlayDisplayOrder(ftcMode, swapScreen);
+  const phoneCardProps = {
+    inPlayoffs,
+    showRank: !inPlayoffs || Boolean(showQualsStats),
+    allianceCount,
+    selectedYear,
+    selectedEvent,
+    eventNames: eventNamesCY,
+    remapNumberToString,
+  };
+
   const fieldset = selectedEvent?.value?.fieldset;
   const hasFieldsetFilter = firstGlobalMode && fieldset && selectedEvent?.value?.fieldsetIndex !== -1;
   const totalQualsCount = allFieldsQuals?.length ?? qualSchedule?.schedule?.schedule?.length ?? qualSchedule?.schedule?.length;
@@ -515,6 +532,7 @@ function AnnouncePage({
           adHocMode) && (
           <Container fluid {...swipeHandlers}>
             <TopButtons
+              blueFirst={glance && glanceOrder[0].startsWith("Blue")}
               previousMatch={previousMatch}
               nextMatch={nextMatch}
               currentMatch={currentMatch}
@@ -555,20 +573,22 @@ function AnnouncePage({
               eventBell={eventBell}
               setEventBell={setEventBell}
             />
-            {phoneCards && matchDetails && !isByeMatch && (
+            {phoneCards && matchDetails && !isByeMatch && (glance ? (
+              <GlanceGrid
+                key={matchDetails.description}
+                {...phoneCardProps}
+                displayOrder={glanceOrder}
+                EPA={EPA}
+                teamDetails={teamDetails}
+              />
+            ) : (
               <AnnounceCards
+                {...phoneCardProps}
                 displayOrder={displayOrder}
                 teamDetails={teamDetails}
                 matchDetails={matchDetails}
-                inPlayoffs={inPlayoffs}
-                showRank={!inPlayoffs || Boolean(showQualsStats)}
-                allianceCount={allianceCount}
-                selectedYear={selectedYear}
-                selectedEvent={selectedEvent}
-                eventNames={eventNamesCY}
-                remapNumberToString={remapNumberToString}
               />
-            )}
+            ))}
             {!phoneCards && !matchDetails?.description.includes("Bye Match") && (
               <table className={"table table-responsive announceTable"}>
                 <thead>

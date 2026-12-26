@@ -118,6 +118,33 @@
   font-weight: 700;
 }
 
+.m-header-view.m-segments { flex: none; }
+.m-header-view.m-segments button { min-height: 38px; padding: 0 12px; }
+
+/* With the view switch next to it, the login logo has to do. */
+.m-header:has(.m-header-view) .navBarText { display: none !important; }
+
+.m-header-focus {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-size: 1.125rem;
+}
+
+.m-header-focus[aria-pressed="true"] { color: var(--m-accent); }
+
+/* Focus mode: only the header stays, because it has the way out. */
+.is-phone.is-focus { padding-bottom: var(--m-safe-bottom); }
+.is-focus .m-tabbar,
+.is-focus .m-matchbar { display: none; }
+.is-focus .m-matchbar-space { height: 16px; }
+
 .m-header-offline {
   color: var(--m-red);
   font-size: 1.25rem;
@@ -504,6 +531,136 @@
 
 .m-award-year { font-variant-numeric: tabular-nums; }
 .m-award--big { font-weight: 700; }
+
+/* ---------- glance ---------- */
+
+/* Every tile is placed by hand, so growing and shrinking can be animated. */
+.m-glance {
+  --gap: 6px;
+  --chip: 60px;
+  --w: calc((100% - var(--gap)) / 2);
+  --h: calc((100% - (var(--rows) - 1) * var(--gap)) / var(--rows));
+  --chip-w: calc((100% - (var(--count) - 2) * var(--gap)) / (var(--count) - 1));
+  position: relative;
+  min-height: 200px;
+  margin-bottom: 12px;
+}
+
+.m-tile {
+  position: absolute;
+  top: calc(var(--row) * (var(--h) + var(--gap)));
+  left: calc(var(--col) * (var(--w) + var(--gap)));
+  width: var(--w);
+  height: var(--h);
+  overflow: hidden;
+  border-radius: 10px;
+  transition: top 0.22s ease-out, left 0.22s ease-out, width 0.22s ease-out, height 0.22s ease-out;
+}
+
+.m-tile--red { background: var(--m-red); }
+.m-tile--blue { background: var(--m-blue); }
+
+.m-glance--open .m-tile {
+  top: calc(100% - var(--chip));
+  left: calc(var(--slot) * (var(--chip-w) + var(--gap)));
+  width: var(--chip-w);
+  height: var(--chip);
+}
+
+.m-glance--open .m-tile--open {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(100% - var(--chip) - var(--gap));
+}
+
+.m-tile-face {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 100%;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  text-align: center;
+}
+
+.m-tile-number {
+  font-size: min(13vw, 4.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.m-tile-name {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+/* Room for the tails of y and g, which the line clamp would cut. */
+.m-tile-name { padding-bottom: 0.15em; }
+
+.m-tile-robot { font-size: 1.125rem; line-height: 1.2; }
+
+.m-glance--open .m-tile-face { gap: 3px; padding: 4px; }
+.m-glance--open .m-tile-number { font-size: 1.25rem; }
+.m-glance--open .m-tile-name {
+  -webkit-line-clamp: 1;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
+.m-tile .m-team {
+  height: 100%;
+  margin: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  text-align: left;
+}
+
+.m-tile .m-team--red { background-color: var(--m-surface); background-image: linear-gradient(var(--m-red-tint), var(--m-red-tint)); }
+.m-tile .m-team--blue { background-color: var(--m-surface); background-image: linear-gradient(var(--m-blue-tint), var(--m-blue-tint)); }
+
+.m-tile .m-team-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.m-tile .m-team-body > .m-stats { margin: 8px 0; }
+
+.m-tile-close {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-right: -6px;
+  border: 0;
+  background: none;
+  color: #ffffff;
+  font-size: 1.125rem;
+}
+
+/* The whole colored strip closes the card, not only the small icon. */
+.m-tile-close::after { position: absolute; inset: 0; content: ""; }
+
+.m-team-head:not(:has(.m-rank)) .m-tile-close { margin-left: auto; }
+
+@media (prefers-reduced-motion: reduce) {
+  .m-tile { transition: none; }
+}
 
 /* ---------- play-by-play ---------- */
 
@@ -892,6 +1049,18 @@
   .m-field { grid-template-columns: repeat(4, 1fr); }
   .m-robot--right { order: 1; }
   .m-robot-number { font-size: 1.25rem; }
+  .m-glance { --h: 100%; --w: calc((100% - (var(--count) - 1) * var(--gap)) / var(--count)); --aside: 150px; }
+  .m-tile { top: 0; left: calc(var(--lane) * (var(--w) + var(--gap))); }
+  .m-tile-number { font-size: min(6vw, 3.5rem); }
+  /* No height to spare, so the others wait on the right instead of below. */
+  .m-glance--open .m-tile {
+    --each: calc((100% - (var(--count) - 2) * var(--gap)) / (var(--count) - 1));
+    top: calc(var(--slot) * (var(--each) + var(--gap)));
+    left: calc(100% - var(--aside));
+    width: var(--aside);
+    height: var(--each);
+  }
+  .m-glance--open .m-tile--open { top: 0; left: 0; width: calc(100% - var(--aside) - var(--gap)); height: 100%; }
   .m-robot > .m-robot-name { font-size: 1rem; }
   .m-robot > .m-robot-org { display: none; }
 }

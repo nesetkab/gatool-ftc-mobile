@@ -3,9 +3,11 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Offcanvas } from "react-bootstrap";
 import {
   Calendar3,
+  ArrowsFullscreen,
   CardList,
   Eye,
   Flag,
+  FullscreenExit,
   Gear,
   Gift,
   HandThumbsUp,
@@ -18,7 +20,46 @@ import {
   WifiOff,
 } from "react-bootstrap-icons";
 import AuthWidget from "../AuthWidget";
+import { canFocus, usePhoneView } from "../../contexts/PhoneViewContext";
+import { isFtcLayout } from "../../utils/programConstants";
 import BottomNavigation from "../BottomNavigation";
+
+const views = [
+  { value: "intro", label: "Intro" },
+  { value: "glance", label: "Glance" },
+];
+
+function ViewControls({ pathname, ftcMode }) {
+  const { announceView, setAnnounceView, focus, setFocus } = usePhoneView();
+  const FocusIcon = focus ? FullscreenExit : ArrowsFullscreen;
+  return (
+    <>
+      {pathname === "/announce" && isFtcLayout(ftcMode) && (
+        <div className="m-segments m-header-view" role="group" aria-label="Announce view">
+          {views.map(({ value, label }) => (
+            <button
+              key={value}
+              type="button"
+              aria-pressed={announceView === value}
+              onClick={() => setAnnounceView(value)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="m-header-focus"
+        aria-label="Focus mode"
+        aria-pressed={focus}
+        onClick={() => setFocus(!focus)}
+      >
+        <FocusIcon aria-hidden="true" />
+      </button>
+    </>
+  );
+}
 
 const statusWords = { stale: "partly loaded", notready: "not loaded" };
 
@@ -48,6 +89,7 @@ export default function PhoneNavigation({
   ...authProps
 }) {
   const { pathname } = useLocation();
+  const { focus } = usePhoneView();
   const [showMore, setShowMore] = useState(false);
   const closeMore = () => setShowMore(false);
 
@@ -89,7 +131,10 @@ export default function PhoneNavigation({
           </span>
         </Link>
         {!isOnline && <WifiOff className="m-header-offline" title="Offline" />}
-        <AuthWidget {...authProps} />
+        {!focus && <AuthWidget {...authProps} />}
+        {selectedEvent && canFocus(pathname) && (
+          <ViewControls pathname={pathname} ftcMode={ftcMode} />
+        )}
       </div>
 
       <nav className="m-tabbar" aria-label="Main">
