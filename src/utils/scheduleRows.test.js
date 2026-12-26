@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildScheduleRows, filterScheduleRows } from "./scheduleRows";
+import { buildScheduleRows, earnedBonuses, filterScheduleRows } from "./scheduleRows";
 
 const teams = (red1, red2, blue1, blue2) => [
   { station: "Red2", teamNumber: red2 }, { station: "Red1", teamNumber: red1 },
@@ -41,6 +41,19 @@ describe("buildScheduleRows", () => {
   });
 
   it("survives nothing loaded", () => expect(buildScheduleRows({})).toEqual([]));
+});
+
+it("numbers playoff matches like the bracket, even after a tiebreaker", () => {
+  const rows = buildScheduleRows({
+    ftcMode,
+    playoffSchedule: { schedule: [match(3, 67, 67, { series: 3 }), match(4, 117, 66, { series: 3 }), match(5, 32, 46, { series: 4 })] },
+  });
+  expect(rows.map((row) => row.code)).toEqual(["M3", "M3+1", "M4"]);
+});
+
+it("lists only the bonus points that were earned", () => {
+  expect(earnedBonuses({ swarmRP: true, pollinator1RP: false, pollinator2RP: true, rp: 4 })).toEqual(["S", "P2"]);
+  expect(earnedBonuses(undefined)).toEqual([]);
 });
 
 describe("filterScheduleRows", () => {

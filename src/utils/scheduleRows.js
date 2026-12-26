@@ -4,6 +4,27 @@ import { getPlayoffScheduleRowStyles } from "./frcPlayoffSchedule";
 
 const list = (schedule) => schedule?.schedule?.schedule ?? schedule?.schedule ?? [];
 
+/**
+ * The bracket number, with +1 for a tiebreaker, the way the bracket shows it.
+ * matchNumber cannot be used: the loader turns it into the position in the list.
+ */
+function playoffCode(matches, index) {
+  const { series } = matches[index];
+  if (series == null) return `M${index + 1}`;
+  const replays = matches.slice(0, index).filter((match) => match.series === series).length;
+  return `M${series}${replays ? `+${replays}` : ""}`;
+}
+
+/** Bonus ranking points an alliance earned, as short codes: swarmRP is S, pollinator1RP is P1. */
+export function earnedBonuses(rankPoints) {
+  return Object.entries(rankPoints ?? {})
+    .filter(([, earned]) => earned === true)
+    .map(([key]) => {
+      const name = key.replace(/(BonusAchieved|Achieved|RP)$/, "");
+      return name.charAt(0).toUpperCase() + (name.match(/\d+$/)?.[0] ?? "");
+    });
+}
+
 export function winnerOf(match, ftcMode, isPlayoff) {
   if (!matchHasPostedResult(match)) return null;
   // Playoff ties are broken by the rules, so ask the bracket code who won.
@@ -61,7 +82,7 @@ export function buildScheduleRows({
         key: `${section}-${index}`,
         value: linked ? position : null,
         section,
-        code: `${prefix}${isPlayoff ? index + 1 : match.matchNumber ?? index + 1}`,
+        code: isPlayoff ? playoffCode(matches, index) : `${prefix}${match.matchNumber ?? index + 1}`,
         match,
         red: side("Red"),
         blue: side("Blue"),

@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import moment from "moment";
 import { useNavigate } from "react-router-dom";
 import { Megaphone } from "react-bootstrap-icons";
-import { buildScheduleRows, filterScheduleRows } from "../../utils/scheduleRows";
+import { buildScheduleRows, earnedBonuses, filterScheduleRows } from "../../utils/scheduleRows";
 import { formatTeamNumber } from "../../utils/teamNumberDisplay";
 
 const filters = [
@@ -11,7 +11,8 @@ const filters = [
   { value: "played", label: "Played" },
 ];
 
-function AllianceLine({ color, teams, score, row, wanted, remapNumberToString }) {
+function AllianceLine({ color, teams, score, rankPoints, row, wanted, remapNumberToString }) {
+  const bonuses = earnedBonuses(rankPoints);
   return (
     <span
       className={`m-line m-line--${color}${row.winner === color ? " m-line--won" : ""}`}
@@ -27,7 +28,17 @@ function AllianceLine({ color, teams, score, row, wanted, remapNumberToString })
           </span>
         ))}
       </span>
-      {row.played && <span className="m-line-score">{score}</span>}
+      {row.played && (
+        <span className="m-line-score">
+          {bonuses.length > 0 && (
+            <span className="m-line-bonus">
+              <span className="visually-hidden">Bonus RP </span>
+              {bonuses.join(" ")}
+            </span>
+          )}
+          {score}
+        </span>
+      )}
     </span>
   );
 }
@@ -81,8 +92,8 @@ export default function MatchList({ schedules, onOpenScores, onAnnounce, remapNu
               <span className="m-quiet">{start ? moment(start).format("ddd") : ""}</span>
             </span>
             <span className="m-line-sides">
-              <AllianceLine color="red" teams={row.red} score={match.scoreRedFinal} {...line} />
-              <AllianceLine color="blue" teams={row.blue} score={match.scoreBlueFinal} {...line} />
+              <AllianceLine color="red" teams={row.red} score={match.scoreRedFinal} rankPoints={match.redRP} {...line} />
+              <AllianceLine color="blue" teams={row.blue} score={match.scoreBlueFinal} rankPoints={match.blueRP} {...line} />
             </span>
           </>
         );
