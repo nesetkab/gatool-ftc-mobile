@@ -11,6 +11,9 @@ import { isFtcLayout, teamsPerMatch } from "../utils/programConstants";
 import { useEffect, useMemo, useRef } from "react";
 import NotificationBanner from "components/NotificationBanner";
 import EventNotificationBanner from "components/EventNotificationBanner";
+import useIsPhone from "../hooks/useIsPhone";
+import useWakeLock from "../hooks/useWakeLock";
+import AnnounceCards from "../components/mobile/AnnounceCards";
 import useScrollPosition from "../hooks/useScrollPosition";
 import { useScrollToTop } from "../contextProviders/ScrollContainerContext";
 import { getAllianceLookupEntry } from "../utils/allianceLookup";
@@ -58,6 +61,10 @@ function AnnouncePage({
   // Remember scroll position for Announce page
   useScrollPosition('announce', true, false, useScrollMemory);
   const scrollToTop = useScrollToTop();
+  const isPhone = useIsPhone();
+  const phoneCards = isPhone && isFtcLayout(ftcMode);
+  // Announcers look down between matches. Do not let the phone lock itself.
+  useWakeLock(isPhone && Boolean(selectedEvent));
 
   const isRegionalEvent = !ftcMode && !selectedEvent?.value?.districtCode;
   const regionalDetailForSeason = regionalEventDetail?.season === selectedYear?.value ? regionalEventDetail : null;
@@ -388,6 +395,8 @@ function AnnouncePage({
     ftcMode
   );
 
+  const isByeMatch = Boolean(matchDetails?.description?.includes("Bye Match"));
+
   const fieldset = selectedEvent?.value?.fieldset;
   const hasFieldsetFilter = firstGlobalMode && fieldset && selectedEvent?.value?.fieldsetIndex !== -1;
   const totalQualsCount = allFieldsQuals?.length ?? qualSchedule?.schedule?.schedule?.length ?? qualSchedule?.schedule?.length;
@@ -546,7 +555,21 @@ function AnnouncePage({
               eventBell={eventBell}
               setEventBell={setEventBell}
             />
-            {!matchDetails?.description.includes("Bye Match") && (
+            {phoneCards && matchDetails && !isByeMatch && (
+              <AnnounceCards
+                displayOrder={displayOrder}
+                teamDetails={teamDetails}
+                matchDetails={matchDetails}
+                inPlayoffs={inPlayoffs}
+                showRank={!inPlayoffs || Boolean(showQualsStats)}
+                allianceCount={allianceCount}
+                selectedYear={selectedYear}
+                selectedEvent={selectedEvent}
+                eventNames={eventNamesCY}
+                remapNumberToString={remapNumberToString}
+              />
+            )}
+            {!phoneCards && !matchDetails?.description.includes("Bye Match") && (
               <table className={"table table-responsive announceTable"}>
                 <thead>
                   <tr key={"header"}>
