@@ -13,7 +13,10 @@ import { toast } from "react-toastify";
 import _ from "lodash";
 import { formatTeamNumber } from "../utils/teamNumberDisplay";
 import Switch from "react-switch";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import MatchList from "components/mobile/MatchList";
+import useIsPhone from "../hooks/useIsPhone";
+import { isFtcLayout } from "../utils/programConstants";
 import { playoffOverrideMenu, playoffOverrideMenuFTC } from "data/appConfig";
 import ScoresDetailsModal, { rankPointDisplay } from "components/ScoresDetailsModal";
 import AdjustAlliancesModal from "components/AdjustAlliancesModal";
@@ -49,11 +52,17 @@ function SchedulePage({
   setEventLabel,
 }) {
   const { selectedEvent, playoffSchedule, qualSchedule, qualScheduleAllFields, practiceSchedule, offlinePlayoffSchedule, alliances, eventLabel, allianceCount, ftcMode, firstGlobalMode, remapNumberToString } = useEventData();
-  const { setSelectedEvent, getTeamList, loadEvent, getAlliances } = useEventActions();
+  const { setSelectedEvent, getTeamList, loadEvent, getAlliances, setMatchFromMenu } = useEventActions();
   const { hidePracticeSchedule, useScrollMemory, playoffCountOverride, setPlayoffCountOverride } = useSettings();
   const [showAdjustAlliances, setShowAdjustAlliances] = useState(false);
   const [showScores, setShowScores] = useState(false);
   const [scoresMatch, setScoresMatch] = useState(null);
+
+  const phoneList = useIsPhone() && isFtcLayout(ftcMode);
+  const phoneSchedules = useMemo(
+    () => ({ practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode }),
+    [practiceSchedule, qualSchedule, offlinePlayoffSchedule, playoffSchedule, hidePracticeSchedule, ftcMode]
+  );
 
   // Remember scroll position for Schedule page
   useScrollPosition('schedule', true, false, useScrollMemory);
@@ -868,7 +877,15 @@ function SchedulePage({
             playoffSchedule?.schedule?.length > 0) ||
           offlinePlayoffSchedule?.schedule?.length > 0) && (
           <div>
-            <h4>{eventLabel}</h4>
+            {phoneList ? (
+              <MatchList
+                schedules={phoneSchedules}
+                onOpenScores={handleOpenScores}
+                onAnnounce={setMatchFromMenu}
+                remapNumberToString={remapNumberToString}
+              />
+            ) : (
+            <><h4>{eventLabel}</h4>
             <Table
               responsive
               striped
@@ -1339,7 +1356,8 @@ function SchedulePage({
                     </tr>
                   )}
               </tbody>
-            </Table>
+            </Table></>
+            )}
           </div>
         )}
       <AdjustAlliancesModal
