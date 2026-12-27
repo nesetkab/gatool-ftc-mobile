@@ -155,11 +155,26 @@ describe("HighScoreCard", () => {
 
   it("says a record once, however many kinds it holds", () => {
     const best = record(91, "Qualification 20");
-    expect(linesOf({ label: "Region", penaltyFree: best, overall: { ...best }, allianceContribution: { ...best } }))
-      .toMatchObject([{ title: "Region", note: null }]);
+    expect(linesOf({ label: "Region", penaltyFree: best, overall: { ...best }, allianceContribution: { ...best } })).toHaveLength(1);
     const lines = linesOf({ label: "World", penaltyFree: best, overall: record(400, "Qualification 7"), allianceContribution: { ...best } });
-    expect(lines.map(({ note, record: { score } }) => [note, score])).toEqual([["without penalties", 91], ["with penalties", 400]]);
+    expect(lines.map(({ record: { score } }) => score)).toEqual([91, 400]);
     expect(linesOf({ label: "Empty" })).toEqual([]);
+  });
+
+  it("says how much of a score is penalties, on every line that knows", () => {
+    const show = (penaltyPoints, kind = "overall") => {
+      const { container, unmount } = render(
+        <HighScoreCard nameOf={() => ""} remapNumberToString={String} eventName={() => ""}
+          sections={[{ label: "World", [kind]: { ...record(400, "Qualification 7"), penaltyPoints } }]} />
+      );
+      const text = container.querySelector(".m-record-text > span").textContent;
+      unmount();
+      return text;
+    };
+    expect(show(0)).toBe("World no penalty points");
+    expect(show(380)).toBe("World 380 from penalties");
+    expect(show(20, "allianceContribution")).toBe("World 20 from penalties taken off");
+    expect(show(undefined)).toBe("World");
   });
 
   it("shows the teams in their color, and nothing without records", () => {

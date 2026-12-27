@@ -21,6 +21,7 @@ More in [docs/screenshots](docs/screenshots), with dark mode and landscape. They
 - Playoffs is a list of rounds and alliance records, or a bracket that scrolls sideways.
 - Every team number has the team name next to it, also in records from other events.
 - Alliance selection shows names on the teams you pick from.
+- Every record says how many of its points came from penalties.
 - Stats shows each record match once, and the score breakdown puts blue and red side by side.
 - Dad jokes in More, mostly about robots, for when the field is down.
 - Schedule filters by team or upcoming, and jumps straight to Announce.

@@ -5,6 +5,7 @@ import _ from "lodash";
 import moment from "moment";
 import { useEventSelection } from "../contexts/EventSelectionContext";
 import { getApiBaseUrl, isFirstGlobalMode, ftcBaseURL } from "../utils/programConstants";
+import { penaltyPointsOf } from "../utils/penaltyPoints";
 
 export function useHighScores({
   httpClient,
@@ -87,6 +88,7 @@ export function useHighScores({
           //}
           details.eventCode = score?.matchData?.event?.eventCode;
           details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
+          details.penaltyPoints = penaltyPointsOf(score.matchData.match, details.alliance, !!ftcMode);
           // FTC API returns yearType like "2025FTCpenaltyFreequal"; normalize to "2025penaltyFreequal" so StatsPage matchTypes match
           let scoreType = score?.yearType;
           if (scoreType && typeof scoreType === "string" && scoreType.includes("FTC")) {
@@ -156,6 +158,7 @@ export function useHighScores({
             }
             details.eventCode = score?.matchData?.event?.eventCode;
             details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
+            details.penaltyPoints = penaltyPointsOf(score.matchData.match, details.alliance, false);
             // Strip year and district prefix to get bare score type suffix (e.g. "TBAPenaltyFreeplayoff")
             let scoreType = score?.yearType;
             if (scoreType && typeof scoreType === "string") {
@@ -211,6 +214,7 @@ export function useHighScores({
           : score?.matchData?.event?.eventCode;
         details.eventCode = score?.matchData?.event?.eventCode;
         details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
+        details.penaltyPoints = penaltyPointsOf(score.matchData.match, details.alliance, true);
         let scoreType = score?.yearType || score?.scoreType;
         // Region API returns e.g. "2025FTCRegionUSTXpenaltyFreequal" or "2025FTCRegionUSTXHOoffsettingqual" - extract suffix to match StatsPage matchTypes
         if (regionCode && scoreType && typeof scoreType === "string") {
@@ -525,6 +529,12 @@ export function useHighScores({
 
           details.eventCode = score?.matchData?.event?.eventCode;
           details.alliance = _.upperFirst(score?.matchData?.highScoreAlliance);
+          details.penaltyPoints = penaltyPointsOf(
+            score.matchData.match,
+            details.alliance,
+            // calculateEventHighScores already turned the others into points received.
+            !!ftcMode && score.type === "allianceContribution"
+          );
           details.scoreType = score?.type + score?.level;
           details.matchName = score?.matchData?.match?.description;
           details.allianceMembers = _.filter(

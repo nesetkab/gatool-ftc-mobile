@@ -45,6 +45,7 @@ export default function PhoneStats({ sections, nameOf, remapNumberToString }) {
                     key={id}
                     score={record.score}
                     title={labels[0]}
+                    takenOff={labels[0] === "Score minus penalties"}
                     record={record}
                     nameOf={nameOf}
                     remapNumberToString={remapNumberToString}

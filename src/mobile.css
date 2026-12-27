@@ -1143,6 +1143,8 @@
 }
 
 .m-record-text { display: grid; min-width: 0; line-height: 1.35; }
+.m-record-penalty { color: #8a5200; font-weight: 600; }
+[data-bs-theme="dark"] .m-record-penalty { color: #ffc45c; }
 
 .m-foul {
   display: flex;

@@ -387,12 +387,36 @@ describe("useHighScores (FRC)", () => {
     expect(eh.highscores).toHaveProperty("overallqual");
     expect(eh.highscores.overallqual.alliance).toBe("Blue");
     expect(eh.highscores.overallqual.score).toBe(200);
+    expect(eh.highscores.overallqual.penaltyPoints).toBe(10);
     expect(eh.highscores.overallqual.allianceMembers).toBe("4 5 6");
     // No penalty-free record should exist (both alliances had penalties? actually
     // red=0, blue=10 -> not penalty-free).
     expect(eh.highscores.penaltyFreequal).toBeUndefined();
     // TBAPenaltyFree: winner (blue) had penalties -> no TBA penalty-free record.
     expect(eh.highscores.TBAPenaltyFreequal).toBeUndefined();
+  });
+
+  it("counts FTC penalty points for the alliance that got them, in every kind of record", async () => {
+    setEventSelection({ year: "2026", event: { code: "USUTSAQ" }, ftcMode: { value: "FTCOnline" } });
+    // Red gave 20 points away, so 20 of the 90 points for blue are penalties.
+    const qualSchedule = {
+      schedule: [{
+        description: "Qualification 8",
+        matchNumber: 8,
+        scoreRedFinal: 52, scoreRedFoul: 20, scoreBlueFinal: 90, scoreBlueFoul: 0,
+        teams: [{ teamNumber: 1, station: "Red1" }, { teamNumber: 2, station: "Blue1" }],
+      }],
+    };
+    const httpClient = createTestHttpClient();
+    const { result } = renderHookWithProviders(() =>
+      useHighScores({
+        httpClient, qualSchedule, playoffSchedule: null, useFTCOffline: false, isOnline: true, manualOfflineMode: false,
+      })
+    );
+    await waitFor(() => expect(result.current.eventHighScores).not.toBeNull());
+    const { overallqual, allianceContributionqual } = result.current.eventHighScores.highscores;
+    expect(overallqual).toMatchObject({ alliance: "Blue", score: 90, penaltyPoints: 20 });
+    expect(allianceContributionqual).toMatchObject({ alliance: "Blue", score: 70, penaltyPoints: 20 });
   });
 
   it("getEventStats sets eventHighScores to null when there is no schedule data", async () => {

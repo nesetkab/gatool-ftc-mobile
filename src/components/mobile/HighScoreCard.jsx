@@ -4,8 +4,16 @@ import TeamNames from "./TeamNames";
 export const eventCodesOf = (...tables) =>
   tables.flatMap((table) => Object.values(table?.highscores ?? {}).map((record) => record?.eventCode)).filter(Boolean);
 
+/** How much of the score came from penalties. */
+function PenaltyNote({ points, takenOff, each }) {
+  if (points == null) return null;
+  if (points === 0) return <span className="m-quiet"> no penalty points</span>;
+  const text = each ? `${points} each` : `${points} from penalties${takenOff ? " taken off" : ""}`;
+  return <span className="m-record-penalty"> {text}</span>;
+}
+
 /** One record: the score, whose it is, the teams with their names, and where it was. */
-export function RecordRow({ score, title, note, record, nameOf, remapNumberToString, eventName }) {
+export function RecordRow({ score, title, takenOff = false, record, nameOf, remapNumberToString, eventName }) {
   const teams = String(record.allianceMembers ?? "").split(/[\s,]+/).filter(Boolean).map(Number);
   return (
     <div className="m-record">
@@ -13,7 +21,7 @@ export function RecordRow({ score, title, note, record, nameOf, remapNumberToStr
       <span className="m-record-text">
         <span>
           <b>{title}</b>
-          {note && <span className="m-quiet"> {note}</span>}
+          {!/^No penalties/.test(title) && <PenaltyNote points={record.penaltyPoints} takenOff={takenOff} each={/^Offsetting/.test(title)} />}
         </span>
         <TeamNames
           teams={teams}
@@ -29,25 +37,21 @@ export function RecordRow({ score, title, note, record, nameOf, remapNumberToStr
   );
 }
 
-const kinds = [
-  { key: "penaltyFree", note: "without penalties" },
-  { key: "overall", note: "with penalties" },
-  { key: "allianceContribution", note: "minus penalties" },
-];
+const kinds = ["penaltyFree", "overall", "allianceContribution"];
 
 /** The same match often holds all three records of a place. That is one line, not three. */
 export function linesOf({ label, ...records }) {
   const lines = [];
-  for (const { key, note } of kinds) {
-    const record = records[key];
+  for (const kind of kinds) {
+    const record = records[kind];
     if (record?.score == null) continue;
-    const known = lines.find(
+    const known = lines.some(
       (line) => line.record.score === record.score && line.record.matchName === record.matchName &&
         line.record.eventName === record.eventName
     );
-    if (!known) lines.push({ id: `${label}-${key}`, title: label, note, record });
+    if (!known) lines.push({ id: `${label}-${kind}`, title: label, takenOff: kind === "allianceContribution", record });
   }
-  return lines.length === 1 ? [{ ...lines[0], note: null }] : lines;
+  return lines;
 }
 
 /** Every record worth a mention on Announce, from this event up to the world. */
@@ -57,12 +61,12 @@ export default function HighScoreCard({ sections, nameOf, remapNumberToString, e
   return (
     <section className="m-card">
       <h2>High scores</h2>
-      {lines.map(({ id, title, note, record }) => (
+      {lines.map(({ id, title, takenOff, record }) => (
         <RecordRow
           key={id}
           score={record.score}
           title={title}
-          note={note}
+          takenOff={takenOff}
           record={record}
           nameOf={nameOf}
           remapNumberToString={remapNumberToString}

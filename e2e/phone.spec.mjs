@@ -44,6 +44,9 @@ test("jumps to a playoff match and shows alliances", async ({ page }) => {
 
 test("a team number always comes with a name", async ({ page }) => {
   await openEvent(page);
+  const records = page.locator("main .m-record");
+  await expect(records.filter({ hasText: "This event" })).toContainText("no penalty points");
+  await expect(records.filter({ hasText: "400" })).toContainText("380 from penalties");
   // The world record belongs to teams that are not here.
   await expect(page.locator(".m-names-team", { hasText: "25631" })).toContainText("Proxima Nova");
   // Names from other events can come a moment later.
