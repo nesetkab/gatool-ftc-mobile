@@ -124,6 +124,25 @@ test("glance fits, opens a team, and focus clears the bars", async ({ page }) =>
   await expect(tiles.first()).toBeVisible({ timeout: 30_000 });
 });
 
+test("the header is a solid bar fixed to the top, so iOS does not blur it", async ({ page }) => {
+  await openEvent(page);
+  const solid = async () => {
+    const header = await page.locator(".m-header").evaluate((bar) => {
+      const { position, backgroundColor, backdropFilter } = getComputedStyle(bar);
+      const { top, bottom, width } = bar.getBoundingClientRect();
+      return { position, backgroundColor, backdropFilter, top, bottom, width };
+    });
+    expect(header).toMatchObject({ position: "fixed", top: 0, width: page.viewportSize().width });
+    expect(header.backgroundColor).toMatch(/^rgb\(/);
+    expect(header.backdropFilter ?? "none").toBe("none");
+    // It must not cover the page.
+    expect((await page.locator("main").boundingBox()).y).toBe(header.bottom);
+  };
+  await solid();
+  await page.getByRole("button", { name: "Focus mode" }).click();
+  await solid();
+});
+
 test("intro cards use the whole width, one below the other", async ({ page }) => {
   await openEvent(page);
   const screen = await page.locator("main").evaluate((main) => main.clientWidth);

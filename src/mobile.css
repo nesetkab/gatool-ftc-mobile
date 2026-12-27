@@ -93,11 +93,18 @@
   font-size: 1.125rem;
 }
 
+/* iOS 26 and later blur the top of a home screen app. They only leave out a
+   solid bar that is fixed to the top edge and as wide as the screen. */
+.is-phone .app-layout-top { height: calc(48px + env(safe-area-inset-top, 0px)); }
+
 .m-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 1030;
   display: flex;
   align-items: center;
   gap: 8px;
-  min-height: 48px;
+  height: calc(48px + env(safe-area-inset-top, 0px));
   background: var(--m-chrome);
   border-bottom: 1px solid var(--m-line);
   padding: env(safe-area-inset-top, 0px) var(--m-edge) 0;
